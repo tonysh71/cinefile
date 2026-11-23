@@ -83,7 +83,7 @@ export default function NewRecordPage() {
       </header>
 
       <main className="main">
-        <form className="main" style={{ padding: 0 }} onSubmit={submit}>
+        <form className="form" onSubmit={submit}>
           <div className="field">
             <label htmlFor="query">영화</label>
             {selected ? (

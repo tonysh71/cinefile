@@ -54,7 +54,7 @@ export default function LoginPage() {
       <main className="main">
         <p className="display">{mode === "login" ? "로그인" : "회원가입"}</p>
 
-        <form className="main" style={{ padding: 0 }} onSubmit={submit}>
+        <form className="form" onSubmit={submit}>
           {mode === "signup" && (
             <div className="field">
               <label htmlFor="nickname">닉네임</label>
