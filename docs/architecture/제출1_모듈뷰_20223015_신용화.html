@@ -1,0 +1,235 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>제출 1. 모듈 뷰</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{
+  --bg:#ffffff; --panel:#f7f8fa; --line:#e3e7ec; --line2:#8a96a3; --text:#1c2128; --muted:#5f6b78; --dim:#8b96a2;
+  --accent:#A8661A; --accent-soft:#fbf1e2;
+  --fe:#2f6fd6; --fe-bg:#eef4ff; --be:#7a4fe0; --be-bg:#f4effe; --db:#23874a; --db-bg:#ecf8f0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:'Noto Sans CJK KR','Apple SD Gothic Neo',sans-serif;font-size:14px;line-height:1.5}
+.mono{font-family:'Noto Sans Mono CJK KR','SF Mono',Menlo,monospace}
+.wrap{width:1480px;margin:0 auto;padding:28px 0 40px}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-end;padding:0 0 14px;margin-bottom:8px;border-bottom:3px solid var(--text)}
+.doc-head .kicker{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--accent);margin-bottom:4px}
+.doc-head h1{margin:0;font-size:30px;letter-spacing:-.6px}
+.doc-head .meta{color:var(--muted);font-size:13px;text-align:right}
+h2{font-size:23px;margin:34px 0 6px;display:flex;align-items:center;gap:12px;letter-spacing:-.4px}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--text);color:#fff;font-size:17px}
+h2 .badge{font-size:12px;font-weight:500;background:#eef4ff;color:#2f5fb3;border:1px solid #c9dbf7;border-radius:4px;padding:2px 8px;font-family:'Noto Sans Mono CJK KR',monospace}
+h3{font-size:16.5px;margin:24px 0 10px;padding-left:10px;border-left:4px solid var(--accent)}
+h3 .sub{color:var(--muted);font-weight:500}
+p.lead{color:#3d4651;margin:4px 0 14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px 24px;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px}
+.panel.plain{background:#fff}
+.pkg{position:relative;margin-top:22px}
+.pkg>.tab{position:absolute;top:-22px;left:-1px;height:23px;padding:2px 12px;border:1.5px solid var(--line2);border-bottom:none;background:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.pkg>.tab .en{font-weight:500;color:var(--muted);font-family:'Noto Sans Mono CJK KR',monospace;font-size:11.5px;margin-left:4px}
+.pkg>.body{border:1.5px solid var(--line2);background:#fff;padding:14px 12px 12px}
+.pkg.sys>.tab{font-family:'Noto Sans Mono CJK KR',monospace;font-size:14px;background:var(--panel)}
+.pkg.sys>.body{background:var(--panel);padding:18px 16px 16px}
+.stereo{color:var(--muted);font-size:12px;font-family:'Noto Sans Mono CJK KR',monospace}
+.mod{position:relative;margin-top:20px}
+.mod>.tab{position:absolute;top:-19px;left:-1px;height:20px;padding:0 10px;border:1.2px solid #b9c1ca;border-bottom:none;background:#fafbfc;font-weight:700;font-size:12px;white-space:nowrap;font-family:'Noto Sans Mono CJK KR',monospace}
+.mod>.body{border:1.2px solid #b9c1ca;background:#fafbfc;padding:7px 10px;font-size:12px}
+.mod .row{display:flex;justify-content:space-between;gap:8px}
+.mod .role{font-weight:700;font-size:12.5px;margin:1px 0}
+.fr{color:#2f5fb3;font-family:'Noto Sans Mono CJK KR',monospace;font-size:11.5px;white-space:nowrap}
+.route{color:var(--muted);font-family:'Noto Sans Mono CJK KR',monospace;font-size:11.5px}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}
+table.t th{color:var(--muted);font-weight:700;font-size:12.5px;text-align:left;padding:9px 12px;border-bottom:2px solid var(--line2);background:#fff}
+table.t td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t tr:last-child td{border-bottom:none}
+table.t td.b{font-weight:700;white-space:nowrap}
+table.t td.fr{font-size:12.5px;white-space:normal}
+.layers{display:grid;grid-template-columns:100px 1fr;gap:0 10px}
+.lane-labels{display:grid;grid-template-rows:44px 108px 30px 112px 30px 92px}
+.lane-labels div{display:flex;flex-direction:column;justify-content:center;font-size:12px;color:var(--muted)}
+.lane-labels .l{font-weight:700;font-size:15px}
+.lane-labels .fe{color:var(--fe)} .lane-labels .be{color:var(--be)} .lane-labels .db{color:var(--db)}
+.lane-labels .proto{color:#2f5fb3;font-family:'Noto Sans Mono CJK KR',monospace;font-size:12px}
+.lrow{display:flex;gap:10px;align-items:flex-start}
+.lpkg{position:relative;margin-top:22px}
+.lpkg>.tab{position:absolute;top:-22px;left:-1px;height:23px;padding:2px 12px;border:1.5px solid var(--line2);border-bottom:none;background:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+.lpkg>.tab .en{font-weight:500;color:var(--muted);font-family:'Noto Sans Mono CJK KR',monospace;font-size:11.5px;margin-left:4px}
+.lpkg>.body{border:1.5px solid var(--line2);background:#fff;padding:7px;display:flex;gap:7px}
+.mcol{width:127px;border:1px solid #c9d0d8;background:#fafbfc;padding:0 6px 6px}
+.mcol .h{font-size:11.5px;font-weight:700;padding:4px 2px 5px;border-bottom:1px solid #c9d0d8;margin:0 -6px 6px;padding-left:8px;white-space:nowrap;overflow:hidden;font-family:'Noto Sans Mono CJK KR',monospace}
+.mcol .h .fr{font-size:9.8px;margin-left:3px}
+.box{border-radius:6px;padding:6px 7px;font-size:11.5px;line-height:1.38;word-break:break-all}
+.box .k{font-size:10.5px;color:var(--muted);display:block;margin-bottom:2px}
+.box.fe{border:1.5px solid var(--fe);background:var(--fe-bg);height:108px}
+.box.be{border:1.5px solid var(--be);background:var(--be-bg);height:112px}
+.box.db{border:1.5px solid var(--db);background:var(--db-bg);height:92px}
+.box.dash{border-style:dashed;background:#fff}
+.box .c{font-family:'Noto Sans Mono CJK KR',monospace;font-size:10.3px;color:#2b333d}
+.arr{height:30px;display:flex;justify-content:center;align-items:center}
+.common{border:1.5px dashed var(--line2);border-radius:6px;padding:10px 14px;font-size:13px;color:#3d4651;background:#fff}
+.steps{display:flex;gap:10px;align-items:stretch;margin:6px 0 16px}
+.step{flex:1;border:1.5px solid #c9d0d8;border-radius:8px;background:#fff;padding:10px 10px 9px;position:relative}
+.step .n{font-size:11px;color:var(--accent);font-weight:700;font-family:'Noto Sans Mono CJK KR',monospace}
+.step .t{font-weight:700;font-size:14px;margin:2px 0 4px}
+.step .d{font-size:11.5px;color:var(--muted);line-height:1.4}
+.step.mvp{border-color:var(--accent);background:var(--accent-soft)}
+.step .tag{position:absolute;top:-10px;right:8px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;border-radius:8px;padding:1px 7px}
+.dec{display:grid;grid-template-columns:1fr 420px;gap:18px;align-items:start}
+table.adr{width:100%;border-collapse:collapse;font-size:13px}
+table.adr th{width:96px;background:#e9edf1;color:var(--text);text-align:center;padding:9px;border-bottom:2px solid #fff;font-weight:700}
+table.adr td{background:#fff;padding:9px 12px;border-bottom:2px solid var(--panel)}
+.note{color:var(--muted);font-size:13px}
+ul.notes{margin:8px 0 0;padding-left:20px;color:#3d4651;font-size:13.5px}
+ul.notes li{margin:3px 0}
+.amber{color:var(--accent)}
+code{font-family:'Noto Sans Mono CJK KR',monospace;font-size:12.5px;background:#f1f3f5;padding:1px 5px;border-radius:4px;border:1px solid #e3e7ec}
+.pb{page-break-before:always;break-before:page}
+</style></head>
+<body><div class="wrap"><div class="doc-head"><div><div class="kicker">CinéFile · SOFTWARE ARCHITECTURE</div><h1>제출 1. 모듈 뷰</h1></div><div class="meta">20223015 신용화<br>기준: 요구사항_확장 · 도메인 모델 · UI 설계(IA)</div></div>
+<h2><span class="num">1</span>모듈 뷰 <span class="badge">UML 패키지 다이어그램</span></h2>
+<p class="lead">과제 2에서 도출한 기능군 7개를 서브시스템으로 두고(decomposition style), 각 서브시스템을 기능 모듈 20개로 나눈 뒤 모듈마다 frontend · backend · database 계층으로 상세화했다(layered style).</p>
+<h3>1.1 서브시스템 분해 <span class="sub">· decomposition style</span></h3>
+<div class="panel"><div class="pkg sys"><div class="tab">«system» CinéFile</div><div class="body">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start"><div class="pkg"><div class="tab">계정·인증<span class="en">Account</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">SignIn</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR11·13·16</span></div>
+      <div class="role">가입·로그인</div><div class="route">/login · /signup</div></div></div><div class="mod"><div class="tab">Settings</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR12·14·15</span></div>
+      <div class="role">내 계정 설정</div><div class="route">/me</div></div></div></div></div><div class="pkg"><div class="tab">영화 카탈로그<span class="en">Catalog</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Search</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR21·22·23</span></div>
+      <div class="role">작품 찾기</div><div class="route">/search</div></div></div><div class="mod"><div class="tab">TitlePage</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR24</span></div>
+      <div class="role">작품 페이지</div><div class="route">/movies/:id</div></div></div><div class="mod"><div class="tab">Correction</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR25</span></div>
+      <div class="role">정보 정정</div><div class="route">/admin/movies</div></div></div></div></div><div class="pkg"><div class="tab">관람 아카이브<span class="en">Archive</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Logbook</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR31·32·36·37</span></div>
+      <div class="role">관람 남기기</div><div class="route">/log</div></div></div><div class="mod"><div class="tab">WriteUp</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR33·34·35</span></div>
+      <div class="role">감상 글·사진</div><div class="route">/log/:id/review</div></div></div><div class="mod"><div class="tab">Watchlist</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR38</span></div>
+      <div class="role">볼 영화 담기</div><div class="route">/watchlist</div></div></div><div class="mod"><div class="tab">Diary</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR39</span></div>
+      <div class="role">달력·통계</div><div class="route">/diary</div></div></div></div></div><div class="pkg"><div class="tab">커뮤니티<span class="en">Community</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Connections</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR41</span></div>
+      <div class="role">팔로우 관계</div><div class="route">/members/:id</div></div></div><div class="mod"><div class="tab">Reactions</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR42·43</span></div>
+      <div class="role">좋아요·댓글</div><div class="route">/reviews/:id</div></div></div><div class="mod"><div class="tab">Timeline</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR45·46</span></div>
+      <div class="role">다른 회원 보기</div><div class="route">/timeline</div></div></div></div></div></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start;margin-top:8px"><div class="pkg"><div class="tab">추천<span class="en">Recommendation</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Scoring</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR51·53~56</span></div>
+      <div class="role">점수 계산</div><div class="route">cron</div></div></div><div class="mod"><div class="tab">Feed</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR52</span></div>
+      <div class="role">홈 피드</div><div class="route">/</div></div></div></div></div><div class="pkg"><div class="tab">극장 탐색<span class="en">TheaterFinder</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Sync</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR61·66</span></div>
+      <div class="role">목록 동기화</div><div class="route">cron</div></div></div><div class="mod"><div class="tab">MapSearch</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR63·64·65</span></div>
+      <div class="role">지도에서 찾기</div><div class="route">/theaters</div></div></div><div class="mod"><div class="tab">Curation</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR62</span></div>
+      <div class="role">태그·링크 관리</div><div class="route">/admin/theaters</div></div></div></div></div><div class="pkg"><div class="tab">모더레이션<span class="en">Moderation</span></div><div class="body"><div class="stereo">«subsystem»</div><div class="mod"><div class="tab">Intake</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR71·72</span></div>
+      <div class="role">신고 접수</div><div class="route">modal</div></div></div><div class="mod"><div class="tab">Resolution</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR73</span></div>
+      <div class="role">처리 결정</div><div class="route">/admin/reports</div></div></div><div class="mod"><div class="tab">Notify</div><div class="body">
+      <div class="row"><span class="stereo">«module»</span><span class="fr">FR74</span></div>
+      <div class="role">결과 알림</div><div class="route">/notifications</div></div></div></div></div>
+<div style="margin-top:22px;border:1.5px dashed var(--line2);border-radius:8px;background:#fff;padding:14px 16px;font-size:12.5px;line-height:1.6">
+<div style="font-weight:700;font-size:13.5px;margin-bottom:6px">이름 규칙</div>
+<div><b>서브시스템</b> = 맡은 영역 <span class="route">(한글 + 영문 코드)</span></div>
+<div><b>모듈</b> = 하는 일 <span class="route">(영문 이름 + 한글 역할)</span></div>
+<div style="color:var(--muted);margin-top:6px">도메인 모델의 클래스 이름(회원·영화·관람기록·리뷰·극장·신고 등)을 모듈 이름으로 다시 쓰지 않는다. 클래스는 <b>데이터</b>, 모듈은 그 데이터를 다루는 <b>기능</b>이라 이름이 겹치면 둘이 섞여 보이기 때문이다.</div>
+</div></div></div></div></div>
+<div class="panel plain" style="padding:8px 14px"><table class="t"><thead><tr><th style="width:230px">서브시스템</th><th style="width:130px">모듈</th><th style="width:130px">역할</th><th>주요 기능</th><th style="width:140px">요구사항</th></tr></thead><tbody><tr><td class='b'>계정·인증 <span class='route'>Account</span></td><td class='b'><span class='mono'>SignIn</span></td><td>가입·로그인</td><td>회원가입, 로그인·로그아웃, 관리자 로그인</td><td class='fr mono'>FR11·13·16</td></tr><tr><td class='b'>계정·인증 <span class='route'>Account</span></td><td class='b'><span class='mono'>Settings</span></td><td>내 계정 설정</td><td>선호 장르 선택, 프로필 수정, 회원 탈퇴(탈퇴한 사용자 표시)</td><td class='fr mono'>FR12·14·15</td></tr><tr><td class='b'>영화 카탈로그 <span class='route'>Catalog</span></td><td class='b'><span class='mono'>Search</span></td><td>작품 찾기</td><td>제목·감독 검색, 내부 DB 우선 조회 후 TMDB·KOBIS 조회, 결과 저장</td><td class='fr mono'>FR21·22·23</td></tr><tr><td class='b'>영화 카탈로그 <span class='route'>Catalog</span></td><td class='b'><span class='mono'>TitlePage</span></td><td>작품 페이지</td><td>영화 정보, 평균 별점, 공개 리뷰 목록</td><td class='fr mono'>FR24</td></tr><tr><td class='b'>영화 카탈로그 <span class='route'>Catalog</span></td><td class='b'><span class='mono'>Correction</span></td><td>정보 정정</td><td>관리자의 잘못된 영화 정보 정정</td><td class='fr mono'>FR25</td></tr><tr><td class='b'>관람 아카이브 <span class='route'>Archive</span></td><td class='b'><span class='mono'>Logbook</span></td><td>관람 남기기</td><td>별점·관람일·극장·상영 포맷 기록, 재관람 별도 기록, 수정·삭제</td><td class='fr mono'>FR31·32·36·37</td></tr><tr><td class='b'>관람 아카이브 <span class='route'>Archive</span></td><td class='b'><span class='mono'>WriteUp</span></td><td>감상 글·사진</td><td>리뷰(2,000자)·스포일러 표시, 사진 4장 첨부, 공개/비공개</td><td class='fr mono'>FR33·34·35</td></tr><tr><td class='b'>관람 아카이브 <span class='route'>Archive</span></td><td class='b'><span class='mono'>Watchlist</span></td><td>볼 영화 담기</td><td>볼 영화 추가, 관람 기록 작성 시 '관람 완료' 자동 전환</td><td class='fr mono'>FR38</td></tr><tr><td class='b'>관람 아카이브 <span class='route'>Archive</span></td><td class='b'><span class='mono'>Diary</span></td><td>달력·통계</td><td>달력 다이어리, 연도별 편수·극장 TOP5·포맷·장르 비율</td><td class='fr mono'>FR39</td></tr><tr><td class='b'>커뮤니티 <span class='route'>Community</span></td><td class='b'><span class='mono'>Connections</span></td><td>팔로우 관계</td><td>회원 팔로우·취소</td><td class='fr mono'>FR41</td></tr><tr><td class='b'>커뮤니티 <span class='route'>Community</span></td><td class='b'><span class='mono'>Reactions</span></td><td>좋아요·댓글</td><td>공개 리뷰에 좋아요·댓글(500자), 본인 댓글 수정·삭제</td><td class='fr mono'>FR42·43</td></tr><tr><td class='b'>커뮤니티 <span class='route'>Community</span></td><td class='b'><span class='mono'>Timeline</span></td><td>다른 회원 보기</td><td>회원 프로필의 공개 기록·리뷰, 팔로우한 회원의 최근 공개 리뷰</td><td class='fr mono'>FR45·46</td></tr><tr><td class='b'>추천 <span class='route'>Recommendation</span></td><td class='b'><span class='mono'>Scoring</span></td><td>점수 계산</td><td>규칙 기반 점수식(0.5·0.3·0.2), 매일 04:00 재계산</td><td class='fr mono'>FR51·53~56</td></tr><tr><td class='b'>추천 <span class='route'>Recommendation</span></td><td class='b'><span class='mono'>Feed</span></td><td>홈 피드</td><td>안 본 영화 중 추천 점수 상위 20편</td><td class='fr mono'>FR52</td></tr><tr><td class='b'>극장 탐색 <span class='route'>TheaterFinder</span></td><td class='b'><span class='mono'>Sync</span></td><td>목록 동기화</td><td>전국영화상영관표준데이터로 극장 목록 구성, 매월 갱신, 폐업 극장 숨김</td><td class='fr mono'>FR61·66</td></tr><tr><td class='b'>극장 탐색 <span class='route'>TheaterFinder</span></td><td class='b'><span class='mono'>MapSearch</span></td><td>지도에서 찾기</td><td>지역(시·군·구)별 극장 지도, 특성 태그 필터, 공식 예매 페이지 연결</td><td class='fr mono'>FR63·64·65</td></tr><tr><td class='b'>극장 탐색 <span class='route'>TheaterFinder</span></td><td class='b'><span class='mono'>Curation</span></td><td>태그·링크 관리</td><td>관리자의 특성 태그·예매 페이지 주소 등록·수정</td><td class='fr mono'>FR62</td></tr><tr><td class='b'>모더레이션 <span class='route'>Moderation</span></td><td class='b'><span class='mono'>Intake</span></td><td>신고 접수</td><td>리뷰·사진·댓글 신고, 서로 다른 회원 3건 누적 시 임시 숨김</td><td class='fr mono'>FR71·72</td></tr><tr><td class='b'>모더레이션 <span class='route'>Moderation</span></td><td class='b'><span class='mono'>Resolution</span></td><td>처리 결정</td><td>관리자의 숨김 확정·복구</td><td class='fr mono'>FR73</td></tr><tr><td class='b'>모더레이션 <span class='route'>Moderation</span></td><td class='b'><span class='mono'>Notify</span></td><td>결과 알림</td><td>신고 처리 결과를 작성자에게 알림</td><td class='fr mono'>FR74</td></tr></tbody></table></div>
+<h3 class="pb">1.2 서브시스템 간 의존 <span class="sub">· uses style</span></h3>
+<div class="panel plain" style="padding:8px 14px"><table class="t"><thead><tr><th style="width:150px">서브시스템</th><th style="width:360px">사용하는(«uses») 서브시스템</th><th>사용하는 데이터·기능</th><th style="width:220px">외부 시스템</th></tr></thead><tbody><tr><td class='b'>계정·인증</td><td>—</td><td>—</td><td>—</td></tr><tr><td class='b'>영화 카탈로그</td><td>계정·인증</td><td>관리자 확인(정정)</td><td>TMDB · KOBIS API</td></tr><tr><td class='b'>관람 아카이브</td><td>계정·인증, 영화 카탈로그, 극장 탐색</td><td>작성자, 대상 영화, 관람 극장(선택 입력)</td><td>—</td></tr><tr><td class='b'>커뮤니티</td><td>계정·인증, 관람 아카이브</td><td>팔로우 대상 회원, 좋아요·댓글이 달리는 공개 리뷰</td><td>—</td></tr><tr><td class='b'>추천</td><td>계정·인증, 영화 카탈로그, 관람 아카이브, 커뮤니티</td><td>선호 장르, 장르·개봉일, 관람 기록·별점, 팔로우 관계</td><td>—</td></tr><tr><td class='b'>극장 탐색</td><td>계정·인증</td><td>관리자 확인(태그·예매 링크 관리)</td><td>공공데이터포털, 카카오맵</td></tr><tr><td class='b'>모더레이션</td><td>계정·인증, 관람 아카이브, 커뮤니티</td><td>신고자·관리자, 리뷰·사진, 댓글</td><td>—</td></tr></tbody></table></div>
+<p class="note">· 의존은 한 방향으로만 흐른다. 계정·인증은 다른 서브시스템을 쓰지 않는 기반이고, 영화 카탈로그·극장 탐색은 계정·인증(관리자 확인)만 쓴다. 추천은 가장 많은 서브시스템을 읽기만 한다(다른 서브시스템 데이터를 수정하지 않음).<br>· 모더레이션은 예외적으로 리뷰·사진·댓글의 <b>노출 상태</b>만 바꾼다(내용은 수정하지 않음).</p>
+<h3>1.3 기능 모듈 <span class="sub">· layered style (frontend / backend / database)</span></h3>
+<div class="panel"><div class="layers"><div class="lane-labels" style="margin-top:22px;padding-top:9px">
+<div style="height:44px"></div>
+<div><span class="l fe">frontend</span>브라우저 · PWA</div>
+<div class="proto">«HTTPS»</div>
+<div><span class="l be">backend</span>API</div>
+<div class="proto">«SQL»</div>
+<div><span class="l db">database</span>데이터</div></div><div class="lrow"><div class="lpkg"><div class="tab">계정·인증<span class="en">Account</span></div><div class="body"><div class="mcol"><div class="h">SignIn<span class="fr" style="display:block;margin-left:0">FR11·13·16</span></div>
+<div class="box fe"><span class="k">화면</span>로그인<br>회원가입<br>관리자 로그인</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/auth/*<br>로그인 확인 미들웨어<br>(Supabase Auth)</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">auth.users<br>members · admins</span></div></div><div class="mcol"><div class="h">Settings<span class="fr" style="display:block;margin-left:0">FR12·14·15</span></div>
+<div class="box fe"><span class="k">화면</span>마이페이지<br>프로필 수정<br>선호 장르 선택<br>회원 탈퇴</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/me<br>/api/me/genres</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">members (칸)<br>member_genres<br>genres</span></div></div></div></div><div class="lpkg"><div class="tab">영화 카탈로그<span class="en">Catalog</span></div><div class="body"><div class="mcol"><div class="h">Search<span class="fr" style="display:block;margin-left:0">FR21·22·23</span></div>
+<div class="box fe"><span class="k">화면</span>영화 검색</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/movies?q=<br>TMDB·KOBIS 연동</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">movies<br>movie_genres</span></div></div><div class="mcol"><div class="h">TitlePage<span class="fr" style="display:block;margin-left:0">FR24</span></div>
+<div class="box fe"><span class="k">화면</span>영화 상세</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/movies/:id</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">movies 조회<br>평균 별점은<br>집계</span></div></div><div class="mcol"><div class="h">Correction<span class="fr" style="display:block;margin-left:0">FR25</span></div>
+<div class="box fe"><span class="k">화면</span>영화 정보 정정<br><span class='k'>관리자</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/admin/movies/:id</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">movies (칸)</span></div></div></div></div><div class="lpkg"><div class="tab">관람 아카이브<span class="en">Archive</span></div><div class="body"><div class="mcol"><div class="h">Logbook<span class="fr" style="display:block;margin-left:0">FR31·32·36·37</span></div>
+<div class="box fe"><span class="k">화면</span>관람 기록 작성·수정<br>관람 기록 상세</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/log<br>/api/log/:id</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">viewing_records</span></div></div><div class="mcol"><div class="h">WriteUp<span class="fr" style="display:block;margin-left:0">FR33·34·35</span></div>
+<div class="box fe"><span class="k">화면</span>관람 기록 작성·수정<br><span class='k'>리뷰 영역</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/log/:id/review<br>/api/photos (업로드 URL)</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">reviews<br>photos<br>+ Storage(사진)</span></div></div><div class="mcol"><div class="h">Watchlist<span class="fr" style="display:block;margin-left:0">FR38</span></div>
+<div class="box fe"><span class="k">화면</span>Watchlist 목록</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/watchlist</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">watchlist</span></div></div><div class="mcol"><div class="h">Diary<span class="fr" style="display:block;margin-left:0">FR39</span></div>
+<div class="box fe"><span class="k">화면</span>다이어리 캘린더<br>관람 통계</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/diary?month=<br>/api/stats?year=</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">viewing_records<br>집계 (별도 테이블 없음)</span></div></div></div></div></div></div></div><div class="panel"><div class="layers"><div class="lane-labels" style="margin-top:22px;padding-top:9px">
+<div style="height:44px"></div>
+<div><span class="l fe">frontend</span>브라우저 · PWA</div>
+<div class="proto">«HTTPS»</div>
+<div><span class="l be">backend</span>API</div>
+<div class="proto">«SQL»</div>
+<div><span class="l db">database</span>데이터</div></div><div class="lrow"><div class="lpkg"><div class="tab">커뮤니티<span class="en">Community</span></div><div class="body"><div class="mcol"><div class="h">Connections<span class="fr" style="display:block;margin-left:0">FR41</span></div>
+<div class="box fe"><span class="k">화면</span>회원 프로필<br><span class='k'>팔로우 버튼</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/members/:id/follow</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">follows</span></div></div><div class="mcol"><div class="h">Reactions<span class="fr" style="display:block;margin-left:0">FR42·43</span></div>
+<div class="box fe"><span class="k">화면</span>리뷰 상세</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/reviews/:id/likes<br>/api/reviews/:id/comments</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">review_likes<br>comments</span></div></div><div class="mcol"><div class="h">Timeline<span class="fr" style="display:block;margin-left:0">FR45·46</span></div>
+<div class="box fe"><span class="k">화면</span>회원 프로필<br>타임라인</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/members/:id<br>/api/timeline</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">follows + reviews<br>조회 (별도 테이블 없음)</span></div></div></div></div><div class="lpkg"><div class="tab">추천<span class="en">Recommendation</span></div><div class="body"><div class="mcol"><div class="h">Scoring<span class="fr" style="display:block;margin-left:0">FR51·53~56</span></div>
+<div class="box fe dash"><span class="k">화면</span>화면 없음<br><span class='k'>SystemTimer가 실행</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/cron/feed<br>(Vercel Cron 매일)</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">feed_scores</span></div></div><div class="mcol"><div class="h">Feed<span class="fr" style="display:block;margin-left:0">FR52</span></div>
+<div class="box fe"><span class="k">화면</span>홈 피드</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/feed</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">feed_scores 조회</span></div></div></div></div><div class="lpkg"><div class="tab">극장 탐색<span class="en">TheaterFinder</span></div><div class="body"><div class="mcol"><div class="h">Sync<span class="fr" style="display:block;margin-left:0">FR61·66</span></div>
+<div class="box fe dash"><span class="k">화면</span>화면 없음<br><span class='k'>SystemTimer가 실행</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/cron/theaters<br>(Vercel Cron 매월)</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">theaters</span></div></div><div class="mcol"><div class="h">MapSearch<span class="fr" style="display:block;margin-left:0">FR63·64·65</span></div>
+<div class="box fe"><span class="k">화면</span>지역 선택<br>극장지도<br>극장 상세<br><span class='k'>카카오맵 SDK</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/theaters?region=&amp;tag=</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">theaters 조회</span></div></div><div class="mcol"><div class="h">Curation<span class="fr" style="display:block;margin-left:0">FR62</span></div>
+<div class="box fe"><span class="k">화면</span>극장 태그·예매링크 관리<br><span class='k'>관리자</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/admin/theaters/:id</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">theaters (칸)<br>태그·예매 링크</span></div></div></div></div></div></div></div><div class="panel"><div class="layers"><div class="lane-labels" style="margin-top:22px;padding-top:9px">
+<div style="height:44px"></div>
+<div><span class="l fe">frontend</span>브라우저 · PWA</div>
+<div class="proto">«HTTPS»</div>
+<div><span class="l be">backend</span>API</div>
+<div class="proto">«SQL»</div>
+<div><span class="l db">database</span>데이터</div></div><div><div class="lrow"><div class="lpkg"><div class="tab">모더레이션<span class="en">Moderation</span></div><div class="body"><div class="mcol"><div class="h">Intake<span class="fr" style="display:block;margin-left:0">FR71·72</span></div>
+<div class="box fe"><span class="k">화면</span>신고하기 (모달)</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/reports</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">reports<br>+ 대상의 노출 상태</span></div></div><div class="mcol"><div class="h">Resolution<span class="fr" style="display:block;margin-left:0">FR73</span></div>
+<div class="box fe"><span class="k">화면</span>신고 목록<br>신고 처리<br><span class='k'>관리자</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/admin/reports/:id</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db dash"><span class="k">데이터</span><span class="c">reports (칸)<br>처리 상태</span></div></div><div class="mcol"><div class="h">Notify<span class="fr" style="display:block;margin-left:0">FR74</span></div>
+<div class="box fe"><span class="k">화면</span>알림</div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box be"><span class="k">API</span><span class="c">/api/notifications</span></div><div class="arr"><svg width="12" height="28"><line x1="6" y1="0" x2="6" y2="22" stroke="#6b7785" stroke-width="1.6"/><path d="M1 20 L6 28 L11 20 Z" fill="#6b7785"/></svg></div>
+<div class="box db"><span class="k">데이터</span><span class="c">notifications</span></div></div></div></div></div></div></div><div class="common" style="margin-top:12px"><b>공통 기반</b> — 모든 모듈이 사용:
+App shell(하단 탭 5개·라우팅·로그인 확인) · 권한 미들웨어(회원/관리자 구분) · <span class="mono">api.ts</span>(서버 통신) · 공용 UI(<span class="mono">ui/design.md</span> 디자인 토큰) ·
+<span class="mono">shared/domain.ts</span>(도메인 모델 타입) · <span class="mono">supabase client</span> · PWA(manifest·서비스 워커)</div></div>
+<p class="note">· 각 모듈은 <b>화면(frontend) → API(backend) → 데이터(database)</b> 3계층으로 나뉘며, 바로 아래 계층만 호출한다(계층 건너뛰기·역방향 호출 금지).
+backend 안에서는 <span class="mono">Route Handler → Service → Repository</span> 순서로 다시 나뉜다.<br>
+· 점선 상자는 자기 화면이나 자기 테이블이 따로 없는 경우다. 예: Diary는 <span class="mono">viewing_records</span>를 집계만 하고, Scoring은 화면 없이 SystemTimer(Vercel Cron)가 실행한다.<br>
+· <span class="mono">feed_scores</span>는 도메인 모델에는 없던 테이블이다. 피드 응답 2초(NFR-1)를 위해 추천 점수를 미리 계산해 저장하기로 한 <b>설계 결정</b>의 결과다.</p>
+<h3>1.4 구현 우선순위 <span class="sub">· 서브시스템 단위 점진적 구현</span></h3>
+<div class="panel plain"><div class="steps"><div class="step"><div class="n">STEP 1</div><div class="t">공통 기반 + 계정·인증</div><div class="d">SignIn → Settings. 로그인·권한 확인은 모든 기능의 전제</div></div><div class="step"><div class="n">STEP 2</div><div class="t">영화 카탈로그</div><div class="d">Search → TitlePage → Correction. 관람 기록의 대상, 외부 API 연동을 먼저 검증</div></div><div class="step mvp"><span class="tag">MVP 완성</span><div class="n">STEP 3</div><div class="t">관람 아카이브</div><div class="d">Logbook → WriteUp → Watchlist → Diary. 과제 3 Userflow 구현</div></div><div class="step"><div class="n">STEP 4</div><div class="t">극장 탐색</div><div class="d">Sync → MapSearch → Curation. 관람 기록의 극장 선택 완성</div></div><div class="step"><div class="n">STEP 5</div><div class="t">커뮤니티</div><div class="d">Connections → Reactions → Timeline</div></div><div class="step"><div class="n">STEP 6</div><div class="t">모더레이션</div><div class="d">Intake → Resolution → Notify. 공개 콘텐츠가 쌓인 뒤 필요</div></div><div class="step"><div class="n">STEP 7</div><div class="t">추천</div><div class="d">Scoring → Feed. 회원·영화·관람 기록·팔로우 데이터가 모두 있어야 의미 있음</div></div></div>
+<table class="t"><thead><tr><th style="width:90px">단계</th><th style="width:190px">서브시스템</th><th style="width:150px">선행 단계</th><th>완료 기준 (단계마다 배포까지)</th></tr></thead><tbody><tr><td class='b amber'>STEP 1</td><td class='b'>공통 기반 + 계정·인증</td><td>—</td><td>회원가입·로그인·로그아웃, 관리자 로그인, 프로필·선호 장르 수정, 탈퇴가 배포 환경에서 동작</td></tr><tr><td class='b amber'>STEP 2</td><td class='b'>영화 카탈로그</td><td>1</td><td>제목·감독 검색 시 TMDB·KOBIS 결과가 저장되고, 영화 상세가 열림</td></tr><tr><td class='b amber'>STEP 3</td><td class='b'>관람 아카이브</td><td>1, 2</td><td>관람 기록 남기기 Userflow 전체(작성·수정·삭제, 리뷰·사진, Watchlist 전환, 다이어리) 동작 — <b>여기까지가 MVP</b></td></tr><tr><td class='b amber'>STEP 4</td><td class='b'>극장 탐색</td><td>1</td><td>공공데이터로 극장 목록 구성, 지역·태그로 지도 조회, 예매 페이지 연결, 관람 기록에서 극장 선택</td></tr><tr><td class='b amber'>STEP 5</td><td class='b'>커뮤니티</td><td>1, 3</td><td>팔로우, 공개 리뷰 좋아요·댓글, 회원 프로필·타임라인</td></tr><tr><td class='b amber'>STEP 6</td><td class='b'>모더레이션</td><td>1, 3, 5</td><td>신고 3건 누적 시 임시 숨김, 관리자 처리, 작성자 알림</td></tr><tr><td class='b amber'>STEP 7</td><td class='b'>추천</td><td>1, 2, 3, 5</td><td>매일 04:00 추천 점수 재계산, 홈 피드에 상위 20편 표시(2초 이내)</td></tr></tbody></table></div>
+<p class="note">· 순서 원칙: (1) «uses» 관계에서 <b>다른 것을 쓰지 않는 서브시스템부터</b>, (2) 서비스의 핵심 가치(관람 기록)를 가장 먼저 완성.
+극장 선택은 관람 기록의 선택 입력이라, STEP 3을 극장 없이 먼저 배포하고 STEP 4에서 연결한다.<br>
+· 각 단계는 frontend → backend → database를 한 번에 세로로 완성하고 배포까지 마친 뒤 다음 단계로 넘어간다(점진적 구현).</p>
+</div></body></html>

@@ -1,0 +1,291 @@
+/* ui/design.md 의 디자인 토큰. 여기 없는 색은 쓰지 않는다. */
+
+:root {
+  --bg-base: #121212;
+  --bg-surface: #1e1e1e;
+  --bg-surface-alt: #262626;
+  --border: #333333;
+  --border-light: #3d3d3d;
+
+  --text-primary: #f5f3ef;
+  --text-secondary: #a8a29e;
+  --text-disabled: #6b6660;
+
+  --accent: #e8a33d;
+  --accent-pressed: #c97b1f;
+  --accent-on: #121212;
+
+  --danger: #d9655f;
+  --success: #6fa287;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+
+  --font-serif: "Noto Serif KR", serif;
+  --font-sans: "Pretendard", -apple-system, "Noto Sans KR", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 기준 폭 390px. PC에서도 열리되 모바일 폭을 유지한다. */
+.shell {
+  width: 100%;
+  max-width: 390px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--bg-base);
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.header h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.main {
+  flex: 1;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.display {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 0;
+}
+
+.caption {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.source-note {
+  font-size: 12px;
+  color: var(--text-disabled);
+  margin: 0;
+}
+
+/* 입력 */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field > label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+input,
+select {
+  width: 100%;
+  padding: var(--space-3);
+  background: var(--bg-surface-alt);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+input::placeholder {
+  color: var(--text-disabled);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* 버튼 — 화면당 Primary 1개 */
+.btn-primary,
+.btn-secondary {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-on);
+  border: none;
+}
+
+.btn-primary:active {
+  background: var(--accent-pressed);
+}
+
+.btn-primary:disabled {
+  background: var(--bg-surface-alt);
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+}
+
+.btn-text {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* 카드 — 그림자 없이 표면 명도 차이로만 구분 */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.card-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-meta {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row-button {
+  width: 100%;
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row-button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+/* 별점 숫자는 세리프 */
+.rating-value {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.message {
+  font-size: 14px;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-light);
+}
+
+.message-error {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.message-success {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.empty {
+  color: var(--text-secondary);
+  text-align: center;
+  padding: var(--space-5) 0;
+}
+
+.tabbar {
+  display: flex;
+  border-top: 1px solid var(--border);
+  background: var(--bg-surface);
+  position: sticky;
+  bottom: 0;
+}
+
+.tabbar a {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-3) 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.tabbar a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+}
