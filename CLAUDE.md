@@ -112,6 +112,14 @@ app/ (화면)  →  app/api/ (Route Handler)  →  *.service.ts  →  *.reposito
   OTT용 타입·테이블을 미리 만들지 않는다.
 - OTT 추가는 **요구사항 변경**이다 (FR39 극장 TOP5 통계, 극장 탐색 서브시스템, 신고 사유 "상영 화면 촬영"이 모두 극장 전제). 그때 FR을 새로 추가한다.
 
+## 배포
+
+- 저장소: https://github.com/tonysh71/cinefile (비공개). 앱은 `web/` 안에 있고 Vercel의 Root Directory를 `web`으로 지정해 뒀다.
+- 운영: https://cinefile-sepia.vercel.app — `main`에 push하면 Vercel이 자동 배포한다.
+- 환경 변수는 저장소가 아니라 Vercel 환경 변수에만 둔다. 로컬은 `web/.env.local` (git 제외), 양식은 `web/.env.example`.
+- DB 스키마는 `web/supabase/migrations/*.sql`을 Supabase SQL Editor에 붙여넣어 적용한다 (CLI 미설치).
+- 개발 중에는 Supabase Auth의 **Confirm email이 꺼져 있다.** 실제 사용자를 받기 전에 다시 켜야 한다.
+
 ## 참고용으로 남긴 것
 
 - `CineFile/` — iOS를 검토하던 중 만든 Swift 도메인 패키지. **구현에 쓰지 않는다.**
@@ -119,6 +127,9 @@ app/ (화면)  →  app/api/ (Route Handler)  →  *.service.ts  →  *.reposito
 
 ## 배포 전 확인할 사항 (구현 단계에서 확인)
 
+- **운영 DB와 개발/Preview DB 분리.** 지금은 Supabase 프로젝트가 하나라 Production·Preview가 같은 DB를 본다. Preview 배포에서 테스트하면 운영 데이터를 건드린다. 실제 사용자가 생기기 전에 Supabase 프로젝트를 dev/prod 둘로 나누고 Vercel 환경별로 다른 값을 넣어야 한다.
+- 배포 전 Supabase Auth의 Confirm email 다시 켜기
 - Vercel 무료 플랜의 Cron 제한(횟수·실행 시각 정확도), 함수 리전(서울 `icn1`) 선택 가능 여부
 - Supabase 서울 리전 제공 여부와 무료 플랜 용량(DB·Storage)
 - TMDB · KOBIS · 공공데이터포털 API의 호출 한도와 이용 약관 (출처 표기 CON-1)
+- 테스트로 만든 계정 정리 (Supabase → Authentication → Users)
