@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { ViewingRecordWithMovie } from "@/shared/domain";
+import { SCREENING_FORMAT_LABELS, type ViewingRecordWithMovie } from "@/shared/domain";
 
 export default function DiaryPage() {
   const router = useRouter();
@@ -72,11 +72,36 @@ export default function DiaryPage() {
                 <span className="card-title">{record.movie.title}</span>
                 <span className="card-meta">
                   {record.movie.director} · {record.watchedOn} 관람
+                  {record.screeningFormat
+                    ? ` · ${SCREENING_FORMAT_LABELS[record.screeningFormat]}`
+                    : ""}
                 </span>
-                <span className="rating-value">
-                  {record.rating.toFixed(1)}
-                  <span className="card-meta"> / 5.0</span>
+                <span className="rating-row" style={{ marginTop: "var(--space-1)" }}>
+                  <span className="stars" aria-label={`별점 ${record.rating}점`}>
+                    {[1, 2, 3, 4, 5].map((position) => (
+                      <span className="star" key={position}>
+                        ★
+                        <span
+                          className="fill"
+                          style={{
+                            width: `${Math.max(0, Math.min(1, record.rating - (position - 1))) * 100}%`,
+                          }}
+                          aria-hidden="true"
+                        >
+                          ★
+                        </span>
+                      </span>
+                    ))}
+                  </span>
+                  <span className="rating-value">
+                    {record.rating.toFixed(1)} <small>/ 5.0</small>
+                  </span>
                 </span>
+                {record.review && (
+                  <p className="card-meta" style={{ margin: "var(--space-2) 0 0" }}>
+                    {record.review.containsSpoiler ? "스포일러 포함 리뷰" : record.review.body}
+                  </p>
+                )}
               </li>
             ))}
           </ul>
