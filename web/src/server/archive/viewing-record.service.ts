@@ -17,8 +17,10 @@ export type ViewingRecordErrorCode =
   | "INVALID_WATCHED_ON"
   | "INVALID_SCREENING_FORMAT"
   | "INVALID_VISIBILITY"
+  | "INVALID_MONTH"
   | "REVIEW_TOO_LONG"
-  | "MOVIE_REQUIRED";
+  | "MOVIE_REQUIRED"
+  | "NOT_FOUND";
 
 export class ViewingRecordError extends Error {
   constructor(
@@ -44,7 +46,42 @@ interface ValidatedReview {
   visibility: Visibility;
 }
 
+function normalizeFormat(raw: unknown): ScreeningFormat | null {
+  if (raw === null || raw === undefined) return null;
+  if (typeof raw !== "string" || !SCREENING_FORMATS.includes(raw as ScreeningFormat)) {
+    throw new ViewingRecordError("INVALID_SCREENING_FORMAT", "상영 포맷이 올바르지 않습니다.");
+  }
+  return raw as ScreeningFormat;
+}
+
+function normalizeRating(raw: unknown): number {
+  const rating = Number(raw);
+  if (!isValidRating(rating)) {
+    throw new ViewingRecordError(
+      "INVALID_RATING",
+      `별점은 ${Policy.ratingMin}점부터 ${Policy.ratingMax}점까지 ${Policy.ratingStep}점 단위로 입력합니다.`,
+    );
+  }
+  return rating;
+}
+
+function normalizeWatchedOn(raw: unknown): string {
+  if (typeof raw !== "string" || !isValidWatchedOn(raw)) {
+    throw new ViewingRecordError("INVALID_WATCHED_ON", "관람일을 올바르게 입력해 주세요.");
+  }
+  return raw;
+}
+
 export function createViewingRecordService(repository: ViewingRecordRepository) {
+  async function findMine(id: string): Promise<ViewingRecordWithMovie> {
+    const record = await repository.findById(id);
+    if (!record) {
+      // RLS가 남의 기록을 내주지 않으므로, 없는 것과 권한 없는 것을 구분하지 않는다.
+      throw new ViewingRecordError("NOT_FOUND", "기록을 찾을 수 없습니다.");
+    }
+    return record;
+  }
+
   function validateReview(raw: unknown): ValidatedReview | null {
     if (raw === null || raw === undefined) return null;
     const review = raw as Record<string, unknown>;
@@ -81,39 +118,16 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
         throw new ViewingRecordError("MOVIE_REQUIRED", "영화를 선택해 주세요.");
       }
 
-      const rating = Number(input.rating);
-      if (!isValidRating(rating)) {
-        throw new ViewingRecordError(
-          "INVALID_RATING",
-          `별점은 ${Policy.ratingMin}점부터 ${Policy.ratingMax}점까지 ${Policy.ratingStep}점 단위로 입력합니다.`,
-        );
-      }
-
-      if (typeof input.watchedOn !== "string" || !isValidWatchedOn(input.watchedOn)) {
-        throw new ViewingRecordError("INVALID_WATCHED_ON", "관람일을 올바르게 입력해 주세요.");
-      }
-
-      let screeningFormat: ScreeningFormat | null = null;
-      if (input.screeningFormat !== null && input.screeningFormat !== undefined) {
-        if (
-          typeof input.screeningFormat !== "string" ||
-          !SCREENING_FORMATS.includes(input.screeningFormat as ScreeningFormat)
-        ) {
-          throw new ViewingRecordError(
-            "INVALID_SCREENING_FORMAT",
-            "상영 포맷이 올바르지 않습니다.",
-          );
-        }
-        screeningFormat = input.screeningFormat as ScreeningFormat;
-      }
-
+      const rating = normalizeRating(input.rating);
+      const watchedOn = normalizeWatchedOn(input.watchedOn);
+      const screeningFormat = normalizeFormat(input.screeningFormat);
       const review = validateReview(input.review);
 
       const record = await repository.insert({
         memberId,
         movieId: input.movieId,
         rating,
-        watchedOn: input.watchedOn,
+        watchedOn,
         screeningFormat,
       });
 
@@ -133,6 +147,56 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
 
     async listMine(): Promise<ViewingRecordWithMovie[]> {
       return repository.listByMember(LIST_LIMIT);
+    },
+
+    /** FR39 — 다이어리 캘린더는 월 단위로 읽는다. `month` 는 YYYY-MM. */
+    async listByMonth(month: string): Promise<ViewingRecordWithMovie[]> {
+      const match = /^(\d{4})-(\d{2})$/.exec(month);
+      if (!match) {
+        throw new ViewingRecordError("INVALID_MONTH", "조회할 월이 올바르지 않습니다.");
+      }
+
+      const year = Number(match[1]);
+      const monthIndex = Number(match[2]);
+      if (monthIndex < 1 || monthIndex > 12) {
+        throw new ViewingRecordError("INVALID_MONTH", "조회할 월이 올바르지 않습니다.");
+      }
+
+      const from = `${match[1]}-${match[2]}-01`;
+      const nextYear = monthIndex === 12 ? year + 1 : year;
+      const nextMonth = monthIndex === 12 ? 1 : monthIndex + 1;
+      const toExclusive = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01`;
+
+      return repository.listByMonth(from, toExclusive);
+    },
+
+    /** FR39 — 연도별 관람 편수 */
+    async countByYear(year: number): Promise<number> {
+      if (!Number.isInteger(year) || year < 1900 || year > 2200) {
+        throw new ViewingRecordError("INVALID_MONTH", "조회할 연도가 올바르지 않습니다.");
+      }
+      return repository.countByYear(year);
+    },
+
+    findMine,
+
+    /** FR37 — 본인 기록 수정. 소유권은 RLS가 거른다. */
+    async update(id: string, input: Omit<ViewingRecordInput, "movieId">): Promise<void> {
+      await findMine(id);
+
+      const rating = normalizeRating(input.rating);
+      const watchedOn = normalizeWatchedOn(input.watchedOn);
+      const screeningFormat = normalizeFormat(input.screeningFormat);
+      const review = validateReview(input.review);
+
+      await repository.update(id, { rating, watchedOn, screeningFormat });
+      await repository.replaceReview(id, review);
+    },
+
+    /** FR37 — 본인 기록 삭제. 리뷰는 on delete cascade 로 함께 지워진다. */
+    async remove(id: string): Promise<void> {
+      await findMine(id);
+      await repository.deleteById(id);
     },
   };
 }
