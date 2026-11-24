@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "요청 형식이 올바르지 않습니다." }, { status: 400 });
   }
 
-  const { movieId, rating, watchedOn, screeningFormat, review } = (body ?? {}) as Record<
+  const { movieId, rating, watchedOn, channel, review } = (body ?? {}) as Record<
     string,
     unknown
   >;
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
   try {
     const service = await buildViewingRecordService();
     const record = await service.create(
-      { movieId, rating, watchedOn, screeningFormat, review },
+      { movieId, rating, watchedOn, channel, review },
       memberId,
     );
     return Response.json({ record }, { status: 201 });

@@ -98,6 +98,7 @@ export default function NewRecordPage() {
       initial={{
         rating: 4,
         watchedOn: todayValue,
+        theater: null,
         screeningFormat: null,
         reviewBody: "",
         containsSpoiler: false,

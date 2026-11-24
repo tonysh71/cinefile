@@ -39,12 +39,12 @@ export async function PATCH(request: Request, { params }: Context) {
     return Response.json({ error: "요청 형식이 올바르지 않습니다." }, { status: 400 });
   }
 
-  const { rating, watchedOn, screeningFormat, review } = (body ?? {}) as Record<string, unknown>;
+  const { rating, watchedOn, channel, review } = (body ?? {}) as Record<string, unknown>;
 
   try {
     const { id } = await params;
     const service = await buildViewingRecordService();
-    await service.update(id, { rating, watchedOn, screeningFormat, review });
+    await service.update(id, { rating, watchedOn, channel, review });
     return Response.json({ ok: true });
   } catch (error) {
     return toResponse(error, "기록을 수정하지 못했습니다.");

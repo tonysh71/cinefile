@@ -1,6 +1,7 @@
 import type {
   MemberId,
   ScreeningFormat,
+  ViewingChannel,
   ViewingRecord,
   ViewingRecordWithMovie,
   Visibility,
@@ -16,6 +17,7 @@ export type ViewingRecordErrorCode =
   | "INVALID_RATING"
   | "INVALID_WATCHED_ON"
   | "INVALID_SCREENING_FORMAT"
+  | "INVALID_CHANNEL"
   | "INVALID_VISIBILITY"
   | "INVALID_MONTH"
   | "REVIEW_TOO_LONG"
@@ -36,7 +38,7 @@ export interface ViewingRecordInput {
   movieId: unknown;
   rating: unknown;
   watchedOn: unknown;
-  screeningFormat: unknown;
+  channel: unknown;
   review: unknown;
 }
 
@@ -52,6 +54,30 @@ function normalizeFormat(raw: unknown): ScreeningFormat | null {
     throw new ViewingRecordError("INVALID_SCREENING_FORMAT", "상영 포맷이 올바르지 않습니다.");
   }
   return raw as ScreeningFormat;
+}
+
+/**
+ * 입력을 관람 경로로 바꾼다. 경로를 안 보내면 극장 관람으로 본다.
+ * OTT 를 추가할 때 여기에 분기를 한 줄 더한다.
+ */
+function normalizeChannel(raw: unknown): ViewingChannel {
+  const channel = (raw ?? {}) as Record<string, unknown>;
+  const kind = channel.kind ?? "theater";
+
+  if (kind !== "theater") {
+    throw new ViewingRecordError("INVALID_CHANNEL", "관람 경로가 올바르지 않습니다.");
+  }
+
+  const theaterId = channel.theaterId;
+  if (theaterId !== null && theaterId !== undefined && typeof theaterId !== "string") {
+    throw new ViewingRecordError("INVALID_CHANNEL", "극장이 올바르지 않습니다.");
+  }
+
+  return {
+    kind: "theater",
+    theaterId: (theaterId as string | null | undefined) ?? null,
+    format: normalizeFormat(channel.format),
+  };
 }
 
 function normalizeRating(raw: unknown): number {
@@ -120,7 +146,7 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
 
       const rating = normalizeRating(input.rating);
       const watchedOn = normalizeWatchedOn(input.watchedOn);
-      const screeningFormat = normalizeFormat(input.screeningFormat);
+      const channel = normalizeChannel(input.channel);
       const review = validateReview(input.review);
 
       const record = await repository.insert({
@@ -128,7 +154,7 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
         movieId: input.movieId,
         rating,
         watchedOn,
-        screeningFormat,
+        channel,
       });
 
       if (review) {
@@ -186,10 +212,10 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
 
       const rating = normalizeRating(input.rating);
       const watchedOn = normalizeWatchedOn(input.watchedOn);
-      const screeningFormat = normalizeFormat(input.screeningFormat);
+      const channel = normalizeChannel(input.channel);
       const review = validateReview(input.review);
 
-      await repository.update(id, { rating, watchedOn, screeningFormat });
+      await repository.update(id, { rating, watchedOn, channel });
       await repository.replaceReview(id, review);
     },
 

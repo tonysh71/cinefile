@@ -599,6 +599,43 @@ select:focus {
   color: var(--text-secondary);
 }
 
+/* 선택형 입력 (목업의 .input-box) */
+.select-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--space-3);
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-disabled);
+  cursor: pointer;
+}
+
+.select-trigger .chevron {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.picked-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.picked-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 /* 칩 — 상영 포맷 */
 .chip-row {
   display: flex;

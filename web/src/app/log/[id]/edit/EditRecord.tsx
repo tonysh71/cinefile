@@ -95,7 +95,9 @@ export function EditRecord({ id }: { id: string }) {
       initial={{
         rating: record.rating,
         watchedOn: record.watchedOn,
-        screeningFormat: record.screeningFormat,
+        theater: record.theater,
+        screeningFormat:
+          record.channel.kind === "theater" ? record.channel.format : null,
         reviewBody: record.review?.body ?? "",
         containsSpoiler: record.review?.containsSpoiler ?? false,
         visibility: record.review?.visibility ?? "private",

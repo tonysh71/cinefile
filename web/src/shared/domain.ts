@@ -45,17 +45,70 @@ export interface Review {
   moderationState: ModerationState;
 }
 
+export type TheaterId = string;
+
+/** FR64 — 극장 특성 태그 */
+export const THEATER_TAGS = [
+  "독립영화",
+  "예술영화",
+  "회고전",
+  "고전 영화",
+  "멀티플렉스",
+] as const;
+
+export type TheaterTag = (typeof THEATER_TAGS)[number];
+
+export interface Theater {
+  id: TheaterId;
+  name: string;
+  regionProvince: string;
+  regionCity: string;
+  address: string | null;
+  tags: TheaterTag[];
+  bookingUrl: string | null;
+}
+
+/**
+ * 관람 경로 — 어디서 어떻게 봤는가.
+ *
+ * 극장Id와 상영 포맷을 `ViewingRecord` 가 직접 들고 있지 않고 여기로 묶은 이유는,
+ * 그 둘이 "극장에서 봤다"에만 의미가 있기 때문이다. OTT 기록을 추가할 때 아래 분기를
+ * 한 줄 열면 TypeScript 가 분기를 빠뜨린 곳을 모두 짚어 준다.
+ *
+ * 지금 OTT 용 타입을 미리 만들지는 않는다. 플랫폼별로 무엇을 기록할지는 그때 요구사항으로 정한다.
+ */
+export type ViewingChannel =
+  | { kind: "theater"; theaterId: TheaterId | null; format: ScreeningFormat | null };
+// 확장 예정: | { kind: "ott"; platformId: string }
+
 export interface ViewingRecord {
   id: ViewingRecordId;
   movieId: MovieId;
   rating: number;
   watchedOn: string;
-  screeningFormat: ScreeningFormat | null;
+  channel: ViewingChannel;
 }
 
 export interface ViewingRecordWithMovie extends ViewingRecord {
   movie: Movie;
   review: Review | null;
+  theater: Theater | null;
+}
+
+/** 관람 경로를 한 줄 설명으로. 분기가 늘면 여기도 컴파일러가 잡아 준다. */
+export function describeChannel(
+  channel: ViewingChannel,
+  theater: Theater | null,
+): string | null {
+  switch (channel.kind) {
+    case "theater": {
+      const parts = [
+        theater?.name,
+        channel.format ? SCREENING_FORMAT_LABELS[channel.format] : null,
+      ].filter(Boolean);
+      return parts.length > 0 ? parts.join(" · ") : null;
+    }
+  }
 }
 
 // 관람 경로(극장 / OTT)는 극장·상영 포맷 칸이 생기는 슬라이스에서 아래 형태로 추가한다.

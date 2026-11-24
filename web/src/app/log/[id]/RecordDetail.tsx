@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { SCREENING_FORMAT_LABELS, type ViewingRecordWithMovie } from "@/shared/domain";
+import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../StarRating";
 
 export function RecordDetail({ id }: { id: string }) {
@@ -100,8 +100,8 @@ export function RecordDetail({ id }: { id: string }) {
               </div>
               <p className="card-meta" style={{ margin: 0 }}>
                 {record.watchedOn} 관람
-                {record.screeningFormat
-                  ? ` · ${SCREENING_FORMAT_LABELS[record.screeningFormat]}`
+                {describeChannel(record.channel, record.theater)
+                  ? ` · ${describeChannel(record.channel, record.theater)}`
                   : ""}
               </p>
             </div>

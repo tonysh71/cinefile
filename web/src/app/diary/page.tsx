@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { SCREENING_FORMAT_LABELS, type ViewingRecordWithMovie } from "@/shared/domain";
+import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../log/StarRating";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -170,8 +170,8 @@ export default function DiaryPage() {
                 <span className="card-title">{record.movie.title}</span>
                 <span className="card-meta">
                   {record.watchedOn} · {record.movie.director}
-                  {record.screeningFormat
-                    ? ` · ${SCREENING_FORMAT_LABELS[record.screeningFormat]}`
+                  {describeChannel(record.channel, record.theater)
+                    ? ` · ${describeChannel(record.channel, record.theater)}`
                     : ""}
                   {record.review ? (record.review.visibility === "public" ? " · 공개" : " · 비공개") : ""}
                 </span>

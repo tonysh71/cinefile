@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   SCREENING_FORMAT_LABELS,
   type Movie,
   type ScreeningFormat,
+  type Theater,
+  type ViewingChannel,
   type Visibility,
 } from "@/shared/domain";
 import { StarRating } from "./StarRating";
@@ -15,6 +17,7 @@ const FORMATS = Object.keys(SCREENING_FORMAT_LABELS) as ScreeningFormat[];
 export interface RecordFormValues {
   rating: number;
   watchedOn: string;
+  theater: Theater | null;
   screeningFormat: ScreeningFormat | null;
   reviewBody: string;
   containsSpoiler: boolean;
@@ -24,7 +27,7 @@ export interface RecordFormValues {
 export interface RecordFormPayload {
   rating: number;
   watchedOn: string;
-  screeningFormat: ScreeningFormat | null;
+  channel: ViewingChannel;
   review: { body: string; containsSpoiler: boolean; visibility: Visibility } | null;
 }
 
@@ -48,6 +51,10 @@ export function RecordForm({
 }) {
   const [rating, setRating] = useState(initial.rating);
   const [watchedOn, setWatchedOn] = useState(initial.watchedOn);
+  const [theater, setTheater] = useState(initial.theater);
+  const [theaterQuery, setTheaterQuery] = useState("");
+  const [theaterOptions, setTheaterOptions] = useState<Theater[]>([]);
+  const [pickingTheater, setPickingTheater] = useState(false);
   const [format, setFormat] = useState(initial.screeningFormat);
   const [reviewBody, setReviewBody] = useState(initial.reviewBody);
   const [containsSpoiler, setContainsSpoiler] = useState(initial.containsSpoiler);
@@ -57,6 +64,21 @@ export function RecordForm({
 
   const overLimit = reviewBody.length > REVIEW_MAX_LENGTH;
 
+  useEffect(() => {
+    if (!pickingTheater) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const response = await fetch(`/api/theaters?q=${encodeURIComponent(theaterQuery)}`);
+      const payload = await response.json();
+      if (!cancelled && response.ok) setTheaterOptions(payload.theaters);
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [theaterQuery, pickingTheater]);
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setError(null);
@@ -64,7 +86,7 @@ export function RecordForm({
     const message = await onSubmit({
       rating,
       watchedOn,
-      screeningFormat: format,
+      channel: { kind: "theater", theaterId: theater?.id ?? null, format },
       review:
         reviewBody.trim().length > 0
           ? { body: reviewBody, containsSpoiler, visibility }
@@ -121,6 +143,84 @@ export function RecordForm({
             onChange={(event) => setWatchedOn(event.target.value)}
             required
           />
+        </div>
+
+        <div className="block">
+          <div className="field-label">
+            <span className="name">극장</span>
+            <span className="tag">선택</span>
+          </div>
+
+          {theater ? (
+            <div className="picked-row">
+              <span>
+                <span className="picked-name">{theater.name}</span>
+                <span className="card-meta" style={{ display: "block" }}>
+                  {theater.regionProvince} {theater.regionCity}
+                  {theater.tags.length > 0 ? ` · ${theater.tags.join(" · ")}` : ""}
+                </span>
+              </span>
+              <button
+                className="btn-text"
+                type="button"
+                onClick={() => {
+                  setTheater(null);
+                  setPickingTheater(false);
+                }}
+              >
+                지우기
+              </button>
+            </div>
+          ) : pickingTheater ? (
+            <>
+              <input
+                value={theaterQuery}
+                onChange={(event) => setTheaterQuery(event.target.value)}
+                placeholder="극장 이름 또는 지역으로 검색"
+                aria-label="극장 검색"
+              />
+              <ul className="list" style={{ marginTop: "var(--space-2)" }}>
+                {theaterOptions.map((option) => (
+                  <li key={option.id}>
+                    <button
+                      className="row-button"
+                      type="button"
+                      onClick={() => {
+                        setTheater(option);
+                        setPickingTheater(false);
+                      }}
+                    >
+                      <span className="picked-name">{option.name}</span>
+                      <span className="card-meta">
+                        {option.regionProvince} {option.regionCity}
+                        {option.tags.length > 0 ? ` · ${option.tags.join(" · ")}` : ""}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+                {theaterOptions.length === 0 && <li className="empty">극장을 찾지 못했습니다.</li>}
+              </ul>
+              <button
+                className="btn-text"
+                type="button"
+                onClick={() => setPickingTheater(false)}
+              >
+                취소
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="select-trigger"
+              onClick={() => setPickingTheater(true)}
+            >
+              <span>극장을 선택하세요</span>
+              <span className="chevron">▾</span>
+            </button>
+          )}
+          <p className="source-note" style={{ marginTop: "var(--space-2)" }}>
+            자료: 시드 데이터 (전국영화상영관표준데이터 연동 전)
+          </p>
         </div>
 
         <div className="block">
