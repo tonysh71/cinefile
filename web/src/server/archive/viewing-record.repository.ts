@@ -31,10 +31,13 @@ interface ReviewRow {
 interface RecordJoinRow extends RecordRow {
   movies: {
     id: string;
+    tmdb_id: number | null;
     title: string;
     director: string;
     release_date: string | null;
     poster_path: string | null;
+    overview: string | null;
+    popularity: number;
   };
   // 1:0..1 관계라 Supabase 는 객체 또는 null 로 돌려준다.
   reviews: ReviewRow | ReviewRow[] | null;
@@ -44,7 +47,7 @@ interface RecordJoinRow extends RecordRow {
 const COLUMNS = "id, movie_id, rating, watched_on, channel_kind, theater_id, screening_format";
 const REVIEW_COLUMNS = "id, body, contains_spoiler, visibility, moderation_state";
 const THEATER_COLUMNS = "id, name, region_province, region_city, address, tags, booking_url";
-const JOIN = `${COLUMNS}, movies ( id, title, director, release_date, poster_path ), reviews ( ${REVIEW_COLUMNS} ), theaters ( ${THEATER_COLUMNS} )`;
+const JOIN = `${COLUMNS}, movies ( id, tmdb_id, title, director, release_date, poster_path, overview, popularity ), reviews ( ${REVIEW_COLUMNS} ), theaters ( ${THEATER_COLUMNS} )`;
 
 function first<T>(value: T | T[] | null): T | null {
   return Array.isArray(value) ? (value[0] ?? null) : value;
@@ -85,10 +88,13 @@ function toJoined(row: RecordJoinRow): ViewingRecordWithMovie {
     ...toRecord(row),
     movie: {
       id: row.movies.id,
+      tmdbId: row.movies.tmdb_id,
       title: row.movies.title,
       director: row.movies.director,
       releaseDate: row.movies.release_date,
       posterPath: row.movies.poster_path,
+      overview: row.movies.overview,
+      popularity: row.movies.popularity,
     },
     review: reviewRow ? toReview(reviewRow) : null,
     theater: theaterRow ? toTheater(theaterRow) : null,

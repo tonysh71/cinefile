@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../StarRating";
+import { Poster } from "../Poster";
 
 export function RecordDetail({ id }: { id: string }) {
   const router = useRouter();
@@ -72,7 +73,7 @@ export function RecordDetail({ id }: { id: string }) {
         {record && (
           <>
             <div className="movie-summary">
-              <span className="poster-thumb">포스터</span>
+              <Poster path={record.movie.posterPath} alt={record.movie.title} />
               <span>
                 <span className="movie-title">{record.movie.title}</span>
                 <span className="movie-sub" style={{ display: "block" }}>

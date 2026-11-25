@@ -485,6 +485,30 @@ select:focus {
   margin-bottom: var(--space-5);
 }
 
+/* 포스터가 붙는 목록 행 */
+.movie-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  text-decoration: none;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.movie-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .poster-thumb {
   width: 52px;
   height: 76px;

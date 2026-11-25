@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Movie } from "@/shared/domain";
 import { RecordForm, today, type RecordFormPayload } from "../RecordForm";
+import { Poster } from "../Poster";
 
 export default function NewRecordPage() {
   const router = useRouter();
@@ -72,11 +73,14 @@ export default function NewRecordPage() {
           <ul className="list" style={{ marginTop: "var(--space-3)" }}>
             {movies.map((item) => (
               <li key={item.id}>
-                <button className="row-button" type="button" onClick={() => setMovie(item)}>
-                  <span className="card-title">{item.title}</span>
-                  <span className="card-meta">
-                    {item.director}
-                    {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+                <button className="movie-row" type="button" onClick={() => setMovie(item)}>
+                  <Poster path={item.posterPath} alt={item.title} />
+                  <span className="movie-row-text">
+                    <span className="card-title">{item.title}</span>
+                    <span className="card-meta">
+                      {item.director}
+                      {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+                    </span>
                   </span>
                 </button>
               </li>

@@ -10,6 +10,7 @@ import {
   type Visibility,
 } from "@/shared/domain";
 import { StarRating } from "./StarRating";
+import { Poster } from "./Poster";
 
 const REVIEW_MAX_LENGTH = 2_000;
 const FORMATS = Object.keys(SCREENING_FORMAT_LABELS) as ScreeningFormat[];
@@ -107,7 +108,7 @@ export function RecordForm({
 
       <main className="content">
         <div className="movie-summary">
-          <span className="poster-thumb">포스터</span>
+          <Poster path={movie.posterPath} alt={movie.title} />
           <span>
             <span className="movie-title">{movie.title}</span>
             <span className="movie-sub" style={{ display: "block" }}>
@@ -115,7 +116,7 @@ export function RecordForm({
               {movie.releaseDate ? ` · ${movie.releaseDate.slice(0, 4)}` : ""}
             </span>
             <span className="source-note" style={{ display: "block", marginTop: "6px" }}>
-              자료: 시드 데이터
+              자료: TMDB
             </span>
           </span>
         </div>

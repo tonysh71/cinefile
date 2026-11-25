@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../log/StarRating";
+import { Poster } from "../log/Poster";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -166,7 +167,9 @@ export default function DiaryPage() {
         <ul className="list">
           {shown.map((record) => (
             <li key={record.id}>
-              <Link className="row-button" href={`/log/${record.id}`}>
+              <Link className="movie-row" href={`/log/${record.id}`}>
+                <Poster path={record.movie.posterPath} alt={record.movie.title} />
+                <span className="movie-row-text">
                 <span className="card-title">{record.movie.title}</span>
                 <span className="card-meta">
                   {record.watchedOn} · {record.movie.director}
@@ -180,6 +183,7 @@ export default function DiaryPage() {
                   <span className="rating-value">
                     {record.rating.toFixed(1)} <small>/ 5.0</small>
                   </span>
+                </span>
                 </span>
               </Link>
             </li>

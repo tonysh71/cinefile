@@ -15,10 +15,21 @@ export interface Member {
 
 export interface Movie {
   id: MovieId;
+  /** TMDB 식별자. 시드로 들어온 영화에는 없다. */
+  tmdbId: number | null;
   title: string;
   director: string;
   releaseDate: string | null;
+  /** TMDB 가 주는 경로. 화면에서 이미지 CDN 접두사를 붙인다. */
   posterPath: string | null;
+  overview: string | null;
+  /** 검색 정렬용. 제목이 같은 영화들의 순서를 가른다. */
+  popularity: number;
+}
+
+/** 포스터 경로를 이미지 주소로. 없으면 null 을 돌려 자리표시자를 쓰게 한다. */
+export function posterUrl(posterPath: string | null): string | null {
+  return posterPath ? `https://image.tmdb.org/t/p/w342${posterPath}` : null;
 }
 
 /** FR32 — 상영 포맷 [일반, IMAX, 4DX, ScreenX]. 선택 입력이라 없을 수 있다. */
