@@ -81,6 +81,8 @@ export function createMovieRepository(client: SupabaseClient) {
             p_poster_path: movie.posterPath,
             p_overview: movie.overview,
             p_popularity: movie.popularity,
+            p_genre_ids: movie.genres.map((genre) => genre.tmdbId),
+            p_genre_names: movie.genres.map((genre) => genre.name),
           });
 
           if (error) throw new Error(error.message);

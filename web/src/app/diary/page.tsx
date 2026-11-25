@@ -194,6 +194,9 @@ export default function DiaryPage() {
         {yearCount !== null && (
           <p className="year-summary">
             {cursor.year}년 <strong>{yearCount}편</strong> 관람
+            <Link className="btn-text" href="/stats" style={{ float: "right" }}>
+              통계 더보기
+            </Link>
           </p>
         )}
       </main>

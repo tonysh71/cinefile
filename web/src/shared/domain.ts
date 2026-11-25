@@ -56,6 +56,25 @@ export interface Review {
   moderationState: ModerationState;
 }
 
+/** 통계 항목 하나. `ratio` 는 0~1. */
+export interface StatShare {
+  label: string;
+  count: number;
+  ratio: number;
+}
+
+/** FR39 — 관람 통계 */
+export interface ViewingStats {
+  year: number;
+  total: number;
+  /** 자주 간 극장 상위 5곳. 극장을 적지 않은 기록은 빠진다. */
+  topTheaters: StatShare[];
+  /** 상영 포맷별 비율. 적지 않은 기록은 "미입력"으로 센다. */
+  formats: StatShare[];
+  /** 장르별 비율. 한 영화에 장르가 여럿이라 분모가 "장르 등장 횟수"다. */
+  genres: StatShare[];
+}
+
 /** FR38 — 담아둔 상태 / 기록을 남겨 관람 완료로 바뀐 상태 */
 export type WatchlistState = "want_to_watch" | "watched";
 
