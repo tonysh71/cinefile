@@ -127,6 +127,8 @@ app/ (화면)  →  app/api/ (Route Handler)  →  *.service.ts  →  *.reposito
 
 ## 배포 전 확인할 사항 (구현 단계에서 확인)
 
+- **Vercel 환경 변수에 `TMDB_ACCESS_TOKEN` 추가 + 재배포.** 넣기 전까지 운영에서는 영화 검색이 내부 DB 결과만 돌려준다(오류 없이 조용히 내부로 떨어진다). 로컬은 `.env.local` 로 동작하므로 개발에는 지장 없다. Vercel 사이드바에 `Environment Variables` 항목이 바로 있다(Settings 안이 아니다).
+
 - **운영 DB와 개발/Preview DB 분리.** 지금은 Supabase 프로젝트가 하나라 Production·Preview가 같은 DB를 본다. Preview 배포에서 테스트하면 운영 데이터를 건드린다. 실제 사용자가 생기기 전에 Supabase 프로젝트를 dev/prod 둘로 나누고 Vercel 환경별로 다른 값을 넣어야 한다.
 - 배포 전 Supabase Auth의 Confirm email 다시 켜기
 - Vercel 무료 플랜의 Cron 제한(횟수·실행 시각 정확도), 함수 리전(서울 `icn1`) 선택 가능 여부
