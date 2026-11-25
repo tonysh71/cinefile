@@ -804,3 +804,28 @@ textarea:focus {
   color: var(--accent);
   font-weight: 700;
 }
+
+/* ===== 보고싶어요 ===== */
+
+.watchlist-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.watchlist-item .movie-row {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.section-label {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* 관람 완료한 항목은 색 대신 투명도로 구분한다 (design.md: 상태 구분에 색을 쓰지 않는다) */
+.movie-row.watched {
+  opacity: 0.6;
+}

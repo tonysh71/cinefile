@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../log/StarRating";
 import { Poster } from "../log/Poster";
+import { TabBar } from "../TabBar";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -197,12 +198,7 @@ export default function DiaryPage() {
         )}
       </main>
 
-      <nav className="tabbar">
-        <Link href="/diary" aria-current="page">
-          다이어리
-        </Link>
-        <Link href="/log/new">기록</Link>
-      </nav>
+      <TabBar current="diary" />
     </>
   );
 }
