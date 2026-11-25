@@ -14,21 +14,23 @@ function toResponse(error: unknown, fallback: string) {
 }
 
 export async function GET(_request: Request, { params }: Context) {
-  if (!(await getCurrentMemberId())) {
+  const memberId = await getCurrentMemberId();
+  if (!memberId) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
   try {
     const { id } = await params;
     const service = await buildViewingRecordService();
-    return Response.json({ record: await service.findMine(id) });
+    return Response.json({ record: await service.findMine(id, memberId) });
   } catch (error) {
     return toResponse(error, "기록을 불러오지 못했습니다.");
   }
 }
 
 export async function PATCH(request: Request, { params }: Context) {
-  if (!(await getCurrentMemberId())) {
+  const memberId = await getCurrentMemberId();
+  if (!memberId) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
@@ -44,7 +46,7 @@ export async function PATCH(request: Request, { params }: Context) {
   try {
     const { id } = await params;
     const service = await buildViewingRecordService();
-    await service.update(id, { rating, watchedOn, channel, review });
+    await service.update(id, { rating, watchedOn, channel, review }, memberId);
     return Response.json({ ok: true });
   } catch (error) {
     return toResponse(error, "기록을 수정하지 못했습니다.");
@@ -52,14 +54,15 @@ export async function PATCH(request: Request, { params }: Context) {
 }
 
 export async function DELETE(_request: Request, { params }: Context) {
-  if (!(await getCurrentMemberId())) {
+  const memberId = await getCurrentMemberId();
+  if (!memberId) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
   try {
     const { id } = await params;
     const service = await buildViewingRecordService();
-    await service.remove(id);
+    await service.remove(id, memberId);
     return Response.json({ ok: true });
   } catch (error) {
     return toResponse(error, "기록을 삭제하지 못했습니다.");

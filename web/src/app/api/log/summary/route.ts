@@ -5,7 +5,8 @@ import { ViewingRecordError } from "@/server/archive/viewing-record.service";
 
 /** FR39 — 연도별 관람 편수. 극장 TOP5·포맷·장르 비율은 해당 데이터가 생기는 슬라이스에서 추가한다. */
 export async function GET(request: NextRequest) {
-  if (!(await getCurrentMemberId())) {
+  const memberId = await getCurrentMemberId();
+  if (!memberId) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const service = await buildViewingRecordService();
-    return Response.json({ year, count: await service.countByYear(year) });
+    return Response.json({ year, count: await service.countByYear(memberId, year) });
   } catch (error) {
     if (error instanceof ViewingRecordError) {
       return Response.json({ error: error.message, code: error.code }, { status: 400 });

@@ -891,3 +891,103 @@ textarea:focus {
   background: var(--accent);
   border-radius: var(--radius-pill);
 }
+
+/* ===== 아이콘 토글 (보고싶어요 등) ===== */
+
+.row-with-action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.row-with-action .movie-row {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle-button.wide {
+  width: 100%;
+  padding: 0 var(--space-4);
+}
+
+/* 눌린 상태는 accent 로 채운다 */
+.toggle-button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.toggle-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ===== 공개 리뷰 (FR24) 와 좋아요 (FR42) ===== */
+
+.review-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.review-author {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.review-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-2);
+}
+
+.like-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* 누르면 하트 안쪽이 채워진다 (HeartIcon 이 fill 을 currentColor 로 바꾼다) */
+.like-button[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.like-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 리뷰 카드 안의 별은 작게 */
+.card .stars .star {
+  width: 16px;
+  height: 16px;
+  font-size: 14px;
+  line-height: 16px;
+}

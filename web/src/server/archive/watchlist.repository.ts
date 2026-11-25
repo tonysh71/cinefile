@@ -55,6 +55,17 @@ export function createWatchlistRepository(client: SupabaseClient) {
       }));
     },
 
+    /** 목록 화면에서 영화마다 질의하지 않도록 한 번에 읽는다. */
+    async movieIdsInList(memberId: string): Promise<Set<string>> {
+      const { data, error } = await client
+        .from("watchlist")
+        .select("movie_id")
+        .eq("member_id", memberId);
+
+      if (error) throw new Error(error.message);
+      return new Set((data as { movie_id: string }[]).map((row) => row.movie_id));
+    },
+
     async findByMovie(memberId: string, movieId: string): Promise<WatchlistRow | null> {
       const { data, error } = await client
         .from("watchlist")

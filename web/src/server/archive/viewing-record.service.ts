@@ -103,8 +103,8 @@ export function createViewingRecordService(
   repository: ViewingRecordRepository,
   watchlist: WatchlistRepository,
 ) {
-  async function findMine(id: string): Promise<ViewingRecordWithMovie> {
-    const record = await repository.findById(id);
+  async function findMine(id: string, memberId: MemberId): Promise<ViewingRecordWithMovie> {
+    const record = await repository.findById(id, memberId);
     if (!record) {
       // RLS가 남의 기록을 내주지 않으므로, 없는 것과 권한 없는 것을 구분하지 않는다.
       throw new ViewingRecordError("NOT_FOUND", "기록을 찾을 수 없습니다.");
@@ -183,12 +183,12 @@ export function createViewingRecordService(
       return record;
     },
 
-    async listMine(): Promise<ViewingRecordWithMovie[]> {
-      return repository.listByMember(LIST_LIMIT);
+    async listMine(memberId: MemberId): Promise<ViewingRecordWithMovie[]> {
+      return repository.listByMember(memberId, LIST_LIMIT);
     },
 
     /** FR39 — 다이어리 캘린더는 월 단위로 읽는다. `month` 는 YYYY-MM. */
-    async listByMonth(month: string): Promise<ViewingRecordWithMovie[]> {
+    async listByMonth(memberId: MemberId, month: string): Promise<ViewingRecordWithMovie[]> {
       const match = /^(\d{4})-(\d{2})$/.exec(month);
       if (!match) {
         throw new ViewingRecordError("INVALID_MONTH", "조회할 월이 올바르지 않습니다.");
@@ -205,22 +205,22 @@ export function createViewingRecordService(
       const nextMonth = monthIndex === 12 ? 1 : monthIndex + 1;
       const toExclusive = `${nextYear}-${String(nextMonth).padStart(2, "0")}-01`;
 
-      return repository.listByMonth(from, toExclusive);
+      return repository.listByMonth(memberId, from, toExclusive);
     },
 
     /** FR39 — 연도별 관람 편수 */
-    async countByYear(year: number): Promise<number> {
+    async countByYear(memberId: MemberId, year: number): Promise<number> {
       if (!Number.isInteger(year) || year < 1900 || year > 2200) {
         throw new ViewingRecordError("INVALID_MONTH", "조회할 연도가 올바르지 않습니다.");
       }
-      return repository.countByYear(year);
+      return repository.countByYear(memberId, year);
     },
 
     findMine,
 
     /** FR37 — 본인 기록 수정. 소유권은 RLS가 거른다. */
-    async update(id: string, input: Omit<ViewingRecordInput, "movieId">): Promise<void> {
-      await findMine(id);
+    async update(id: string, input: Omit<ViewingRecordInput, "movieId">, memberId: MemberId): Promise<void> {
+      await findMine(id, memberId);
 
       const rating = normalizeRating(input.rating);
       const watchedOn = normalizeWatchedOn(input.watchedOn);
@@ -232,8 +232,8 @@ export function createViewingRecordService(
     },
 
     /** FR37 — 본인 기록 삭제. 리뷰는 on delete cascade 로 함께 지워진다. */
-    async remove(id: string): Promise<void> {
-      await findMine(id);
+    async remove(id: string, memberId: MemberId): Promise<void> {
+      await findMine(id, memberId);
       await repository.deleteById(id);
     },
   };

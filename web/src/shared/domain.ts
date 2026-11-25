@@ -56,6 +56,25 @@ export interface Review {
   moderationState: ModerationState;
 }
 
+/** FR24 — 영화 상세에 보이는 다른 회원의 공개 리뷰 */
+export interface PublicReview {
+  id: string;
+  body: string;
+  containsSpoiler: boolean;
+  rating: number;
+  watchedOn: string;
+  authorId: string;
+  authorNickname: string;
+  likeCount: number;
+  likedByMe: boolean;
+}
+
+/** FR24 — 영화의 평균 별점. 평가가 없으면 average 가 null. */
+export interface MovieRatingStats {
+  average: number | null;
+  count: number;
+}
+
 /** 통계 항목 하나. `ratio` 는 0~1. */
 export interface StatShare {
   label: string;

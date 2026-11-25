@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import type { Movie } from "@/shared/domain";
 import { Poster } from "../log/Poster";
 import { TabBar } from "../TabBar";
+import { WatchlistToggle } from "../WatchlistToggle";
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
   const [movies, setMovies] = useState<Movie[]>([]);
   const [loading, setLoading] = useState(false);
+  const [inWatchlist, setInWatchlist] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,7 +21,10 @@ export default function SearchPage() {
       const payload = await response.json();
       if (cancelled) return;
       setLoading(false);
-      if (response.ok) setMovies(payload.movies);
+      if (response.ok) {
+        setMovies(payload.movies);
+        setInWatchlist(payload.inWatchlist ?? []);
+      }
     }, 250);
 
     return () => {
@@ -44,7 +49,7 @@ export default function SearchPage() {
 
         <ul className="list" style={{ marginTop: "var(--space-3)" }}>
           {movies.map((movie) => (
-            <li key={movie.id}>
+            <li key={movie.id} className="row-with-action">
               <Link className="movie-row" href={`/movies/${movie.id}`}>
                 <Poster path={movie.posterPath} alt={movie.title} />
                 <span className="movie-row-text">
@@ -55,6 +60,7 @@ export default function SearchPage() {
                   </span>
                 </span>
               </Link>
+              <WatchlistToggle movieId={movie.id} initial={inWatchlist.includes(movie.id)} />
             </li>
           ))}
           {!loading && movies.length === 0 && (
