@@ -13,7 +13,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const service = await buildViewingRecordService();
-    const records = month ? await service.listByMonth(month) : await service.listMine();
+    const records = month
+      ? await service.listByMonth(memberId, month)
+      : await service.listMine(memberId);
     return Response.json({ records });
   } catch (error) {
     if (error instanceof ViewingRecordError) {

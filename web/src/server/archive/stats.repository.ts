@@ -23,13 +23,14 @@ function first<T>(value: T | T[] | null | undefined): T | null {
 
 export function createStatsRepository(client: SupabaseClient) {
   return {
-    /** 본인 기록만 돌아온다 — RLS 가 member_id 를 거른다. */
-    async rowsForYear(year: number): Promise<StatsRow[]> {
+    /** 본인 기록만. 공개 리뷰가 달린 남의 기록도 RLS 상 읽히므로 직접 건다. */
+    async rowsForYear(memberId: string, year: number): Promise<StatsRow[]> {
       const { data, error } = await client
         .from("viewing_records")
         .select(
           "screening_format, theaters ( name ), movies ( movie_genres ( genres ( name ) ) )",
         )
+        .eq("member_id", memberId)
         .gte("watched_on", `${year}-01-01`)
         .lt("watched_on", `${year + 1}-01-01`);
 

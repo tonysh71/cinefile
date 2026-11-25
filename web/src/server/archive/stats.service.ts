@@ -25,8 +25,8 @@ function formatLabel(row: StatsRow): string {
 export function createStatsService(repository: StatsRepository) {
   return {
     /** FR39 — 연도별 관람 편수, 자주 간 극장 상위 5곳, 상영 포맷별 비율, 장르별 비율 */
-    async forYear(year: number): Promise<ViewingStats> {
-      const rows = await repository.rowsForYear(year);
+    async forYear(memberId: string, year: number): Promise<ViewingStats> {
+      const rows = await repository.rowsForYear(memberId, year);
       const total = rows.length;
 
       const theaterCounts = countBy(

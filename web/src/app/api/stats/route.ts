@@ -4,7 +4,8 @@ import { createStatsRepository } from "@/server/archive/stats.repository";
 import { createStatsService } from "@/server/archive/stats.service";
 
 export async function GET(request: NextRequest) {
-  if (!(await getCurrentMemberId())) {
+  const memberId = await getCurrentMemberId();
+  if (!memberId) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const service = createStatsService(createStatsRepository(await createSupabaseServerClient()));
-    return Response.json({ stats: await service.forYear(year) });
+    return Response.json({ stats: await service.forYear(memberId, year) });
   } catch (error) {
     console.error("GET /api/stats", error);
     return Response.json({ error: "통계를 불러오지 못했습니다." }, { status: 500 });

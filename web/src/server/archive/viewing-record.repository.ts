@@ -196,22 +196,28 @@ export function createViewingRecordRepository(client: SupabaseClient) {
       if (error) throw new Error(error.message);
     },
 
-    /** RLS가 본인 기록만 내주므로, 없으면 남의 것이거나 존재하지 않는 것이다. */
-    async findById(id: string): Promise<ViewingRecordWithMovie | null> {
+    /**
+     * 본인 기록만. member_id 를 명시적으로 건다.
+     * 공개 리뷰가 달린 기록은 RLS 가 다른 회원에게도 열어 주므로, RLS 에만 기대면
+     * 남의 기록이 "내 기록"으로 섞여 들어온다.
+     */
+    async findById(id: string, memberId: string): Promise<ViewingRecordWithMovie | null> {
       const { data, error } = await client
         .from("viewing_records")
         .select(JOIN)
         .eq("id", id)
+        .eq("member_id", memberId)
         .maybeSingle();
 
       if (error) throw new Error(error.message);
       return data ? toJoined(data as unknown as RecordJoinRow) : null;
     },
 
-    async listByMember(limit: number): Promise<ViewingRecordWithMovie[]> {
+    async listByMember(memberId: string, limit: number): Promise<ViewingRecordWithMovie[]> {
       const { data, error } = await client
         .from("viewing_records")
         .select(JOIN)
+        .eq("member_id", memberId)
         .order("watched_on", { ascending: false })
         .limit(limit);
 
@@ -219,10 +225,15 @@ export function createViewingRecordRepository(client: SupabaseClient) {
       return (data as unknown as RecordJoinRow[]).map(toJoined);
     },
 
-    async listByMonth(from: string, toExclusive: string): Promise<ViewingRecordWithMovie[]> {
+    async listByMonth(
+      memberId: string,
+      from: string,
+      toExclusive: string,
+    ): Promise<ViewingRecordWithMovie[]> {
       const { data, error } = await client
         .from("viewing_records")
         .select(JOIN)
+        .eq("member_id", memberId)
         .gte("watched_on", from)
         .lt("watched_on", toExclusive)
         .order("watched_on", { ascending: true });
@@ -231,10 +242,11 @@ export function createViewingRecordRepository(client: SupabaseClient) {
       return (data as unknown as RecordJoinRow[]).map(toJoined);
     },
 
-    async countByYear(year: number): Promise<number> {
+    async countByYear(memberId: string, year: number): Promise<number> {
       const { count, error } = await client
         .from("viewing_records")
         .select("id", { count: "exact", head: true })
+        .eq("member_id", memberId)
         .gte("watched_on", `${year}-01-01`)
         .lt("watched_on", `${year + 1}-01-01`);
 

@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { Movie } from "@/shared/domain";
+import type { Movie, MovieRatingStats, PublicReview } from "@/shared/domain";
 import { Poster } from "../../log/Poster";
+import { WatchlistToggle } from "../../WatchlistToggle";
+import { Stars } from "../../log/StarRating";
+import { ReviewList } from "./ReviewList";
 
 export function MovieDetail({ id }: { id: string }) {
   const router = useRouter();
   const [movie, setMovie] = useState<Movie | null>(null);
   const [inWatchlist, setInWatchlist] = useState(false);
+  const [ratingStats, setRatingStats] = useState<MovieRatingStats | null>(null);
+  const [reviews, setReviews] = useState<PublicReview[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -26,6 +30,8 @@ export function MovieDetail({ id }: { id: string }) {
       }
       setMovie(payload.movie);
       setInWatchlist(payload.inWatchlist);
+      setRatingStats(payload.ratingStats ?? null);
+      setReviews(payload.reviews ?? []);
     }
 
     load();
@@ -33,28 +39,6 @@ export function MovieDetail({ id }: { id: string }) {
       cancelled = true;
     };
   }, [id]);
-
-  async function toggleWatchlist() {
-    setBusy(true);
-    setError(null);
-    const response = await fetch("/api/watchlist", {
-      method: inWatchlist ? "DELETE" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ movieId: id }),
-    });
-    setBusy(false);
-
-    if (response.status === 401) {
-      router.push("/login");
-      return;
-    }
-    if (!response.ok) {
-      const payload = await response.json();
-      setError(payload.error ?? "처리에 실패했습니다.");
-      return;
-    }
-    setInWatchlist(!inWatchlist);
-  }
 
   return (
     <>
@@ -85,6 +69,27 @@ export function MovieDetail({ id }: { id: string }) {
               </span>
             </div>
 
+            {ratingStats && (
+              <div className="block">
+                <div className="field-label">
+                  <span className="name">평균 별점</span>
+                  <span className="tag">{ratingStats.count}명 평가</span>
+                </div>
+                {ratingStats.average === null ? (
+                  <p className="card-meta" style={{ margin: 0 }}>
+                    아직 평가가 없습니다.
+                  </p>
+                ) : (
+                  <div className="rating-row">
+                    <Stars value={ratingStats.average} />
+                    <span className="rating-value">
+                      {ratingStats.average.toFixed(1)} <small>/ 5.0</small>
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
             {movie.overview && (
               <div className="block">
                 <div className="field-label">
@@ -95,14 +100,14 @@ export function MovieDetail({ id }: { id: string }) {
             )}
 
             <div className="block">
-              <button
-                type="button"
-                className={inWatchlist ? "btn-secondary" : "btn-primary"}
-                onClick={toggleWatchlist}
-                disabled={busy}
-              >
-                {busy ? "처리 중…" : inWatchlist ? "보고싶어요에서 빼기" : "보고싶어요에 담기"}
-              </button>
+              <WatchlistToggle movieId={id} initial={inWatchlist} label />
+            </div>
+
+            <div className="block">
+              <div className="field-label">
+                <span className="name">공개 리뷰</span>
+              </div>
+              <ReviewList reviews={reviews} />
             </div>
 
             <Link
