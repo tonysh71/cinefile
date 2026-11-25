@@ -8,6 +8,7 @@ import type {
 } from "@/shared/domain";
 import { isValidRating, isValidWatchedOn, Policy } from "@/server/shared/policy";
 import type { ViewingRecordRepository } from "./viewing-record.repository";
+import type { WatchlistRepository } from "./watchlist.repository";
 
 const LIST_LIMIT = 100;
 const SCREENING_FORMATS: ScreeningFormat[] = ["standard", "imax", "4dx", "screenx"];
@@ -98,7 +99,10 @@ function normalizeWatchedOn(raw: unknown): string {
   return raw;
 }
 
-export function createViewingRecordService(repository: ViewingRecordRepository) {
+export function createViewingRecordService(
+  repository: ViewingRecordRepository,
+  watchlist: WatchlistRepository,
+) {
   async function findMine(id: string): Promise<ViewingRecordWithMovie> {
     const record = await repository.findById(id);
     if (!record) {
@@ -166,6 +170,14 @@ export function createViewingRecordService(repository: ViewingRecordRepository) 
           await repository.deleteById(record.id);
           throw error;
         }
+      }
+
+      // FR38 — 보고싶어요에 담아둔 영화면 '관람 완료'로 바꾼다.
+      // 여기서 실패해도 기록 자체는 남겨야 하므로 입력을 되돌리지 않는다.
+      try {
+        await watchlist.markWatched(memberId, input.movieId);
+      } catch (error) {
+        console.error("보고싶어요 상태 전환 실패", error);
       }
 
       return record;

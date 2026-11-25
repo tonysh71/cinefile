@@ -56,6 +56,16 @@ export interface Review {
   moderationState: ModerationState;
 }
 
+/** FR38 — 담아둔 상태 / 기록을 남겨 관람 완료로 바뀐 상태 */
+export type WatchlistState = "want_to_watch" | "watched";
+
+export interface WatchlistEntry {
+  id: string;
+  addedOn: string;
+  state: WatchlistState;
+  movie: Movie;
+}
+
 export type TheaterId = string;
 
 /** FR64 — 극장 특성 태그 */
