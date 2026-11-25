@@ -829,3 +829,65 @@ textarea:focus {
 .movie-row.watched {
   opacity: 0.6;
 }
+
+/* ===== 관람 통계 (FR39) ===== */
+
+.stat-total {
+  margin: 0 0 var(--space-4);
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.stat-total strong {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  color: var(--text-primary);
+}
+
+.share-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.share-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 6px;
+}
+
+.share-label {
+  font-size: 13px;
+}
+
+.share-value {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.share-value small {
+  font-size: 11px;
+  color: var(--text-disabled);
+}
+
+/* 막대는 색으로 항목을 구분하지 않고 길이로만 비율을 보여준다 (design.md) */
+.share-bar {
+  display: block;
+  height: 6px;
+  background: var(--bg-surface-alt);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.share-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+}

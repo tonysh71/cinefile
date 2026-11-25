@@ -13,6 +13,8 @@ export interface TmdbMovie {
   overview: string | null;
   /** TMDB 인기도. 제목이 같은 영화들의 순서를 가르는 데 쓴다. */
   popularity: number;
+  /** language=ko-KR 로 받으므로 이름이 한글이다. */
+  genres: { tmdbId: number; name: string }[];
 }
 
 interface SearchResult {
@@ -31,6 +33,7 @@ interface DetailResult {
   poster_path: string | null;
   overview: string;
   credits?: { crew?: { job: string; name: string }[] };
+  genres?: { id: number; name: string }[];
 }
 
 /** TMDB 검색 1회 + 상세 조회 N회가 되므로, 한 번에 가져오는 편수를 제한한다. */
@@ -81,6 +84,7 @@ function toMovie(detail: DetailResult, popularity: number): TmdbMovie {
     releaseDate: detail.release_date && detail.release_date.length > 0 ? detail.release_date : null,
     posterPath: detail.poster_path,
     overview: detail.overview.length > 0 ? detail.overview : null,
+    genres: (detail.genres ?? []).map((genre) => ({ tmdbId: genre.id, name: genre.name })),
   };
 }
 
