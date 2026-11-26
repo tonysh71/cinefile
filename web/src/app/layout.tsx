@@ -17,10 +17,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ko">
       <head>
         <link
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap"
-          rel="stylesheet"
-        />
-        <link
           href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"
           rel="stylesheet"
         />
