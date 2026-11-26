@@ -1055,6 +1055,8 @@ textarea:focus {
 
 .review-movie .card-meta {
   display: block;
+}
+
 /* ===== 댓글 (FR42·43) =====
    리뷰 카드 안에서 펼친다. 카드와 구분은 색이 아니라 위쪽 구분선으로만 한다. */
 
@@ -1187,4 +1189,63 @@ textarea:focus {
 .comment-thread .message {
   margin: var(--space-2) 0 0;
   font-size: 12px;
+}
+
+/* ===== 마이페이지 (FR14·15) ===== */
+
+.stat-row {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.stat-cell {
+  flex: 1 1 0%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.stat-number {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nav-row-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nav-row-chevron {
+  color: var(--text-secondary);
+  font-size: 18px;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
 }

@@ -39,6 +39,32 @@ export function createMemberRepository(client: SupabaseClient) {
         bio: row.bio,
       };
     },
+
+    /**
+     * FR14 — 닉네임·소개글 수정. 본인 행만 바뀐다(RLS + member_id 명시).
+     * 프로필 사진은 Storage 가 필요해 사진 슬라이스에서 붙인다.
+     */
+    async updateProfile(id: string, nickname: string, bio: string | null): Promise<void> {
+      const { error } = await client
+        .from("members")
+        .update({ nickname, bio })
+        .eq("id", id);
+
+      if (error) throw new Error(error.message);
+    },
+
+    /**
+     * FR15 — 탈퇴. 행을 지우지 않고 상태만 바꾼다.
+     * 작성한 리뷰·댓글이 "탈퇴한 사용자"로 계속 보여야 하기 때문이다.
+     */
+    async withdraw(id: string): Promise<void> {
+      const { error } = await client
+        .from("members")
+        .update({ account_status: "withdrawn" satisfies AccountStatus })
+        .eq("id", id);
+
+      if (error) throw new Error(error.message);
+    },
   };
 }
 

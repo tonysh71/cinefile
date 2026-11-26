@@ -40,8 +40,8 @@ export default function FeedPage() {
     <>
       <header className="screen-header">
         <span className="title">홈</span>
-        <Link className="header-action" href="/genres">
-          선호 장르
+        <Link className="header-action" href="/search">
+          영화 찾기
         </Link>
       </header>
 

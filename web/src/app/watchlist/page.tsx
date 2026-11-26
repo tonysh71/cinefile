@@ -53,6 +53,9 @@ export default function WatchlistPage() {
   return (
     <>
       <header className="screen-header">
+        <Link className="back" href="/diary">
+          ‹
+        </Link>
         <span className="title">보고싶어요</span>
       </header>
 
@@ -115,7 +118,7 @@ export default function WatchlistPage() {
         )}
       </main>
 
-      <TabBar current="watchlist" />
+      <TabBar current="diary" />
     </>
   );
 }

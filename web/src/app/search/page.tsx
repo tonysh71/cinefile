@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Movie } from "@/shared/domain";
 import { Poster } from "../log/Poster";
-import { TabBar } from "../TabBar";
 import { WatchlistToggle } from "../WatchlistToggle";
 
 export default function SearchPage() {
@@ -36,6 +35,9 @@ export default function SearchPage() {
   return (
     <>
       <header className="screen-header">
+        <Link className="back" href="/feed">
+          ‹
+        </Link>
         <span className="title">영화 찾기</span>
       </header>
 
@@ -73,7 +75,6 @@ export default function SearchPage() {
         <p className="source-note">영화 정보 출처: TMDB</p>
       </main>
 
-      <TabBar current="search" />
     </>
   );
 }
