@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../log/StarRating";
 import { Poster } from "../log/Poster";
 import { TabBar } from "../TabBar";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** 달력 한 칸에 겹쳐 보여줄 포스터 수. 51px 칸에서 이보다 많이 겹치면 알아볼 수 없다. */
+const MAX_DAY_POSTERS = 3;
 
 function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
@@ -135,16 +138,41 @@ export default function DiaryPage() {
             if (day === null) return <span className="calendar-cell empty-cell" key={`b${index}`} />;
             const key = `${monthKey(cursor.year, cursor.month)}-${String(day).padStart(2, "0")}`;
             const dayRecords = byDay.get(key);
+            // 그날 본 영화의 포스터를 칸에 깐다. 여러 편이면 뒤 포스터가 왼쪽으로
+            // 조금씩 삐져나오게 겹친다. 네 편부터는 겹쳐도 알아볼 수 없어 +N 으로 적는다.
+            const shownPosters = dayRecords?.slice(0, MAX_DAY_POSTERS) ?? [];
+            const hiddenCount = (dayRecords?.length ?? 0) - shownPosters.length;
+
             return (
               <button
                 type="button"
                 key={key}
-                className="calendar-cell"
+                className={dayRecords ? "calendar-cell has-record" : "calendar-cell"}
                 aria-pressed={selectedDay === key}
+                aria-label={
+                  dayRecords ? `${day}일, ${dayRecords.length}편 관람` : `${day}일`
+                }
                 onClick={() => setSelectedDay(selectedDay === key ? null : key)}
               >
+                {shownPosters.length > 0 && (
+                  <span
+                    className="day-posters"
+                    aria-hidden="true"
+                    style={{ "--stack": shownPosters.length } as CSSProperties}
+                  >
+                    {shownPosters.map((record) => (
+                      <Poster
+                        key={record.id}
+                        className="day-poster"
+                        size="w185"
+                        path={record.movie.posterPath}
+                        alt={record.movie.title}
+                      />
+                    ))}
+                  </span>
+                )}
                 <span className="day-number">{day}</span>
-                {dayRecords && <span className="day-mark">★{dayRecords.length > 1 ? dayRecords.length : ""}</span>}
+                {hiddenCount > 0 && <span className="day-more">+{hiddenCount}</span>}
               </button>
             );
           })}
