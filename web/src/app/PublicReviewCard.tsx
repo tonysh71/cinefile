@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Movie, PublicReview } from "@/shared/domain";
 import { HeartIcon } from "./Icons";
 import { Stars } from "./log/StarRating";
+import { CommentThread } from "./CommentThread";
 
 /** FR42 — 공개 리뷰 좋아요. 비어 있으면 선만, 누르면 안이 채워진다. */
 function LikeButton({ review }: { review: PublicReview }) {
@@ -108,6 +109,9 @@ export function PublicReviewCard({
       <span className="review-foot">
         <LikeButton review={review} />
       </span>
+
+      {/* FR42 — 댓글은 카드에 딸린다. 영화 상세·프로필·타임라인 어디서든 같은 모양으로 보인다. */}
+      <CommentThread reviewId={review.id} />
     </li>
   );
 }

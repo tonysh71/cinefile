@@ -1055,4 +1055,136 @@ textarea:focus {
 
 .review-movie .card-meta {
   display: block;
+/* ===== 댓글 (FR42·43) =====
+   리뷰 카드 안에서 펼친다. 카드와 구분은 색이 아니라 위쪽 구분선으로만 한다. */
+
+.comment-thread {
+  border-top: 1px solid var(--border-light);
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.comment-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.comment-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 댓글 수는 뱃지로. 펼치기 전에는 세어 둔 값이 없어 보이지 않는다. */
+.comment-count {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  text-align: center;
+}
+
+.comment-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.comment-item {
+  background: var(--bg-surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+}
+
+/* 내가 쓴 댓글은 색을 바꾸지 않고 테두리만 또렷하게 한다 (design.md) */
+.comment-item.mine {
+  border-color: var(--border-light);
+}
+
+.comment-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.comment-author {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.comment-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.comment-mine-tag {
+  padding: 0 6px;
+  border: 1px solid var(--text-disabled);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.comment-body {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.comment-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.comment-actions .btn-text {
+  font-size: 12px;
+}
+
+.comment-form {
+  margin-top: var(--space-3);
+}
+
+/* 댓글은 리뷰보다 짧게 쓰므로 입력칸도 낮게 */
+.comment-input {
+  min-height: 64px;
+  font-size: 13px;
+}
+
+.comment-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* 카드 안이라 비어 있다는 안내의 위아래 여백을 줄인다 */
+.comment-thread .empty {
+  font-size: 12px;
+  padding: var(--space-3) 0;
+}
+
+.comment-thread .message {
+  margin: var(--space-2) 0 0;
+  font-size: 12px;
 }
