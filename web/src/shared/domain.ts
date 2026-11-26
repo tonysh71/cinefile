@@ -243,3 +243,20 @@ export interface GenreOption {
   name: string;
   selected: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// 마이페이지 (FR14·15)
+// ---------------------------------------------------------------------------
+
+/** 마이페이지가 한 번에 받아오는 요약. 화면이 숫자마다 따로 부르지 않게 모았다. */
+export interface MySummary {
+  id: MemberId;
+  nickname: string;
+  bio: string | null;
+  year: number;
+  watchedThisYear: number;
+  /** 아직 보지 않은 것만 센다 (관람 완료로 바뀐 항목 제외) */
+  watchlistCount: number;
+  followerCount: number;
+  followingCount: number;
+}

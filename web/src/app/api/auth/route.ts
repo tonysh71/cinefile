@@ -54,10 +54,24 @@ export async function POST(request: Request) {
   }
 
   if (action === "login") {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       return Response.json({ error: "이메일 또는 비밀번호가 올바르지 않습니다." }, { status: 401 });
     }
+
+    // FR15 — 탈퇴한 계정은 다시 들어올 수 없다.
+    // Supabase Auth 의 계정은 남아 있어 비밀번호 인증 자체는 통과하므로, 여기서 막는다.
+    const { data: member } = await supabase
+      .from("members")
+      .select("account_status")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if ((member as { account_status: string } | null)?.account_status === "withdrawn") {
+      await supabase.auth.signOut();
+      return Response.json({ error: "탈퇴한 계정입니다." }, { status: 403 });
+    }
+
     return Response.json({ ok: true });
   }
 

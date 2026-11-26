@@ -118,7 +118,7 @@ export default function GenresPage() {
         </button>
       </div>
 
-      <TabBar current="feed" />
+      <TabBar current="me" />
     </>
   );
 }
