@@ -49,28 +49,31 @@ export default function SearchPage() {
           aria-label="영화 검색"
         />
 
-        <ul className="list" style={{ marginTop: "var(--space-3)" }}>
-          {movies.map((movie) => (
-            <li key={movie.id} className="row-with-action">
-              <Link className="movie-row" href={`/movies/${movie.id}`}>
-                <Poster path={movie.posterPath} alt={movie.title} />
-                <span className="movie-row-text">
-                  <span className="card-title">{movie.title}</span>
-                  <span className="card-meta">
-                    {movie.director}
-                    {movie.releaseDate ? ` · ${movie.releaseDate.slice(0, 4)}` : ""}
+        {!loading && movies.length === 0 ? (
+          <p className="empty">
+            {query.trim().length > 0 ? "검색 결과가 없습니다." : "영화를 검색해 보세요."}
+          </p>
+        ) : (
+          <ul className="poster-grid">
+            {movies.map((movie) => (
+              <li key={movie.id}>
+                {/* 격자에서는 행 옆에 버튼을 둘 자리가 없어 토글을 포스터 모서리에 얹는다. */}
+                <span className="poster-card-stack">
+                  <Link className="poster-card" href={`/movies/${movie.id}`}>
+                    <Poster path={movie.posterPath} alt={movie.title} />
+                    <span className="poster-card-title">{movie.title}</span>
+                    <span className="poster-card-meta">
+                      {[movie.releaseDate?.slice(0, 4), movie.director].filter(Boolean).join(" · ")}
+                    </span>
+                  </Link>
+                  <span className="poster-card-action">
+                    <WatchlistToggle movieId={movie.id} initial={inWatchlist.includes(movie.id)} />
                   </span>
                 </span>
-              </Link>
-              <WatchlistToggle movieId={movie.id} initial={inWatchlist.includes(movie.id)} />
-            </li>
-          ))}
-          {!loading && movies.length === 0 && (
-            <li className="empty">
-              {query.trim().length > 0 ? "검색 결과가 없습니다." : "영화를 검색해 보세요."}
-            </li>
-          )}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p className="source-note">영화 정보 출처: TMDB</p>
       </main>

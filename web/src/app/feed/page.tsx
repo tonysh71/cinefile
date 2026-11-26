@@ -60,17 +60,16 @@ export default function FeedPage() {
           </p>
         )}
 
-        <ul className="list">
+        <ul className="poster-grid">
           {entries?.map((entry) => (
             <li key={entry.movie.id}>
-              <Link className="movie-row" href={`/movies/${entry.movie.id}`}>
+              <Link className="poster-card" href={`/movies/${entry.movie.id}`}>
                 <Poster path={entry.movie.posterPath} alt={entry.movie.title} />
-                <span className="movie-row-text">
-                  <span className="card-title">{entry.movie.title}</span>
-                  <span className="card-meta">
-                    {entry.movie.director}
-                    {entry.movie.releaseDate ? ` · ${entry.movie.releaseDate.slice(0, 4)}` : ""}
-                  </span>
+                <span className="poster-card-title">{entry.movie.title}</span>
+                <span className="poster-card-meta">
+                  {[entry.movie.releaseDate?.slice(0, 4), entry.movie.director]
+                    .filter(Boolean)
+                    .join(" · ")}
                 </span>
               </Link>
             </li>

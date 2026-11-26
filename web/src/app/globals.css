@@ -113,7 +113,9 @@ body {
 .source-note {
   font-size: 12px;
   color: var(--text-disabled);
-  margin: 0;
+  /* 바로 위가 포스터 격자일 때 붙어 보여서 위쪽 여백을 둔다.
+     자리를 직접 잡는 화면(영화 상세·기록 작성)은 각자 margin-top 을 덮어쓴다. */
+  margin: var(--space-5) 0 0;
 }
 
 /* 입력 */
@@ -544,6 +546,8 @@ select:focus {
   border: none;
   font-family: inherit;
   color: var(--text-primary);
+  /* 영화 선택에서는 <button>, 피드·검색에서는 <a> 로 쓴다. 둘 다 받는다. */
+  text-decoration: none;
   text-align: left;
   cursor: pointer;
 }
@@ -581,6 +585,40 @@ select:focus {
 
 .poster-card:active .poster-thumb {
   border-color: var(--accent);
+}
+
+/* 칸 위에 겹쳐 놓는 액션 버튼. 격자에서는 행 옆에 버튼을 둘 자리가 없어
+   포스터 오른쪽 위 모서리에 올린다 (검색 화면의 보고싶어요 토글). */
+.poster-card-stack {
+  position: relative;
+  /* <span> 으로 쓰므로 block 을 명시해야 폭을 받는다 (<li> 안에 <div> 를 넣지 않으려고 span). */
+  display: block;
+}
+
+.poster-card-action {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.poster-card-action .toggle-button {
+  width: 32px;
+  height: 32px;
+  /* 포스터 그림 위에 얹히므로 배경을 깔아야 아이콘이 보인다. */
+  background: rgba(18, 18, 18, 0.72);
+  border-color: rgba(245, 243, 239, 0.35);
+  color: var(--text-primary);
+}
+
+.poster-card-action .toggle-button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
+
+.poster-card-action .toggle-button svg {
+  width: 16px;
+  height: 16px;
 }
 
 .poster-thumb {
