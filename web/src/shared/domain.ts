@@ -226,3 +226,20 @@ export interface ReviewComment {
   editedAt: string | null;
   mine: boolean;
 }
+
+// ---------------------------------------------------------------------------
+// 맞춤 피드 (FR12·51~55)
+// ---------------------------------------------------------------------------
+
+/** FR52 — 피드 한 줄. 점수는 화면에 보이지 않지만 순서를 설명할 수 있게 함께 내려준다. */
+export interface FeedEntry {
+  movie: Movie;
+  score: number;
+}
+
+/** FR12 — 선호 장르 선택 화면이 쓰는 목록 */
+export interface GenreOption {
+  id: string;
+  name: string;
+  selected: boolean;
+}
