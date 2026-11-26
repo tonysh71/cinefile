@@ -175,6 +175,9 @@ export function CommentThread({ reviewId }: { reviewId: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [comments, setComments] = useState<ReviewComment[] | null>(null);
+  // 등록에 성공하면 이 값을 올려 입력 폼을 다시 마운트한다.
+  // CommentForm 이 본문을 자체 상태로 들고 있어서, 이렇게 하지 않으면 보낸 글이 입력칸에 남는다.
+  const [formKey, setFormKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -224,6 +227,7 @@ export function CommentThread({ reviewId }: { reviewId: string }) {
 
     // 목록은 쓴 순서대로라 새 댓글은 끝에 붙는다.
     setComments([...(comments ?? []), payload.comment]);
+    setFormKey(formKey + 1);
   }
 
   return (
@@ -265,7 +269,13 @@ export function CommentThread({ reviewId }: { reviewId: string }) {
           )}
 
           {/* 로그인하지 않은 방문자도 입력칸은 보인다. 보내면 서버가 401 을 주고 로그인으로 보낸다. */}
-          <CommentForm initialBody="" submitLabel="등록" busy={busy} onSubmit={add} />
+          <CommentForm
+            key={formKey}
+            initialBody=""
+            submitLabel="등록"
+            busy={busy}
+            onSubmit={add}
+          />
 
           {error && <p className="message message-error">{error}</p>}
         </>
