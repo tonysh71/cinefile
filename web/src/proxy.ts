@@ -33,7 +33,7 @@ export async function proxy(request: NextRequest) {
   // page.tsx에서 세션을 읽어 redirect 하면 Vercel이 그 라우트를 정적으로 캐시해 버려
   // (x-nextjs-prerender: 1) 리다이렉트가 동작하지 않는다. proxy는 캐시 조회보다 먼저 돈다.
   if (request.nextUrl.pathname === "/") {
-    const target = new URL(data.user ? "/diary" : "/login", request.url);
+    const target = new URL(data.user ? "/feed" : "/login", request.url);
     return NextResponse.redirect(target);
   }
 
