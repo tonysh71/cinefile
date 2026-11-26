@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import type { WatchlistEntry } from "@/shared/domain";
 import { Poster } from "../log/Poster";
 import { TabBar } from "../TabBar";
+import { WatchlistToggle } from "../WatchlistToggle";
 
 export default function WatchlistPage() {
   const router = useRouter();
@@ -36,24 +37,13 @@ export default function WatchlistPage() {
     };
   }, [router]);
 
-  async function remove(movieId: string) {
-    const response = await fetch("/api/watchlist", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ movieId }),
-    });
-    if (response.ok) {
-      setEntries((current) => (current ?? []).filter((entry) => entry.movie.id !== movieId));
-    }
-  }
-
   const waiting = (entries ?? []).filter((entry) => entry.state === "want_to_watch");
   const watched = (entries ?? []).filter((entry) => entry.state === "watched");
 
   return (
     <>
       <header className="screen-header">
-        <Link className="back" href="/diary">
+        <Link className="back" href="/me">
           ‹
         </Link>
         <span className="title">보고싶어요</span>
@@ -86,13 +76,11 @@ export default function WatchlistPage() {
                     <span className="card-meta">{entry.addedOn} 담음</span>
                   </span>
                 </Link>
-                <button
-                  type="button"
-                  className="btn-text danger"
-                  onClick={() => remove(entry.movie.id)}
-                >
-                  빼기
-                </button>
+                {/*
+                  담긴 상태이므로 ✓ 로 시작한다. 체크를 풀면 목록에서 빠지지만
+                  행은 그대로 남겨 둔다 — 잘못 눌렀을 때 다시 담을 수 있어야 한다.
+                */}
+                <WatchlistToggle movieId={entry.movie.id} initial />
               </li>
             ))}
           </ul>
@@ -118,7 +106,7 @@ export default function WatchlistPage() {
         )}
       </main>
 
-      <TabBar current="diary" />
+      <TabBar current="me" />
     </>
   );
 }

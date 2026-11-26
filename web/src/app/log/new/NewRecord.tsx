@@ -87,23 +87,23 @@ export function NewRecord({ presetMovieId }: { presetMovieId: string | null }) {
             placeholder="제목 또는 감독으로 검색"
             aria-label="영화 검색"
           />
-          <ul className="list" style={{ marginTop: "var(--space-3)" }}>
-            {movies.map((item) => (
-              <li key={item.id}>
-                <button className="movie-row" type="button" onClick={() => setMovie(item)}>
-                  <Poster path={item.posterPath} alt={item.title} />
-                  <span className="movie-row-text">
-                    <span className="card-title">{item.title}</span>
-                    <span className="card-meta">
-                      {item.director}
-                      {item.releaseDate ? ` · ${item.releaseDate.slice(0, 4)}` : ""}
+          {movies.length === 0 ? (
+            <p className="empty">검색 결과가 없습니다.</p>
+          ) : (
+            <ul className="poster-grid">
+              {movies.map((item) => (
+                <li key={item.id}>
+                  <button className="poster-card" type="button" onClick={() => setMovie(item)}>
+                    <Poster path={item.posterPath} alt={item.title} />
+                    <span className="poster-card-title">{item.title}</span>
+                    <span className="poster-card-meta">
+                      {[item.releaseDate?.slice(0, 4), item.director].filter(Boolean).join(" · ")}
                     </span>
-                  </span>
-                </button>
-              </li>
-            ))}
-            {movies.length === 0 && <li className="empty">검색 결과가 없습니다.</li>}
-          </ul>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </main>
       </>
     );

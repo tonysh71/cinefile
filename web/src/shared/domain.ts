@@ -27,9 +27,15 @@ export interface Movie {
   popularity: number;
 }
 
-/** 포스터 경로를 이미지 주소로. 없으면 null 을 돌려 자리표시자를 쓰게 한다. */
-export function posterUrl(posterPath: string | null): string | null {
-  return posterPath ? `https://image.tmdb.org/t/p/w342${posterPath}` : null;
+/** TMDB 가 내려주는 포스터 크기. 화면에 그리는 크기에 맞춰 고른다. */
+export type PosterSize = "w92" | "w154" | "w185" | "w342";
+
+/**
+ * 포스터 경로를 이미지 주소로. 없으면 null 을 돌려 자리표시자를 쓰게 한다.
+ * 달력처럼 작은 포스터를 수십 장 까는 화면은 w342 대신 작은 크기를 넘긴다.
+ */
+export function posterUrl(posterPath: string | null, size: PosterSize = "w342"): string | null {
+  return posterPath ? `https://image.tmdb.org/t/p/${size}${posterPath}` : null;
 }
 
 /** FR32 — 상영 포맷 [일반, IMAX, 4DX, ScreenX]. 선택 입력이라 없을 수 있다. */

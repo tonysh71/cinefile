@@ -67,14 +67,22 @@
 
 | 이름 | 폰트/굵기 | 크기 | 용도 |
 |---|---|---|---|
-| Display | Pretendard, Bold | 22px | 화면 최상단 큰 타이틀(예: 영화 제목) |
-| Title | Pretendard, Bold | 17px | 헤더 타이틀, 섹션 제목 |
-| Body | Pretendard, Regular | 14px | 본문, 입력 텍스트, 리뷰 |
-| Body-Bold | Pretendard, Bold | 14px | 라벨, 버튼 텍스트 |
-| Caption | Pretendard, Regular | 12px | 메타 정보, 보조 설명 |
-| Overline | Pretendard, Bold | 11px, 자간 0.5px | "필수/선택" 같은 짧은 태그성 라벨 |
+| Display | Pretendard, SemiBold(600) | 22px, 자간 -0.02em | 화면 최상단 큰 타이틀(예: 영화 제목) |
+| Title | Pretendard, SemiBold(600) | 17px, 자간 -0.02em | 헤더 타이틀, 섹션 제목 |
+| Body | Pretendard, Regular(400) | 15px | 본문, 입력 텍스트, 리뷰 |
+| Body-Bold | Pretendard, SemiBold(600) | 15px | 라벨, 버튼 텍스트 |
+| Caption | Pretendard, Regular(400) | 13px | 메타 정보, 보조 설명 |
+| Overline | Pretendard, SemiBold(600) | 11px, 자간 0.5px | "필수/선택" 같은 짧은 태그성 라벨 |
 
-줄간격(line-height)은 본문류 1.5, 제목류 1.3을 기준으로 한다.
+줄간격(line-height)은 본문류 1.6, 제목류 1.3을 기준으로 한다.
+
+**굵기는 600(SemiBold) 하나만 쓴다.** 700(Bold)은 쓰지 않는다 —
+처음 구현에서 강조할 것마다 700을 쓰다 보니 화면의 거의 모든 글자가 굵어져
+위계가 사라지고 글꼴이 구식으로 보였다(사용자 지적, 2026-11-26).
+강조는 굵기를 더 올리는 대신 **크기와 색(`--text-primary` / `--text-secondary`)** 으로 만든다.
+
+**제목과 큰 숫자에는 음수 자간(-0.02em)을 준다.** Pretendard 기본 자간으로 큰 글자를 쓰면
+글자 사이가 띄엄띄엄해 보인다. 본문도 -0.01em 을 기본으로 둔다.
 
 ---
 
@@ -124,8 +132,20 @@
 
 **다이어리 캘린더 셀**
 - 기록 없음: `--bg-base`.
-- 기록 있음: `--bg-surface-alt` + 하단에 `--accent` 색 작은 점(4px).
-- 선택된 날짜: 2px `--accent` 테두리.
+- 격자선: 바깥 테두리 1px `--border` + 칸 사이 1px `--border`. 요일 머리글도 같은 세로선을 갖고,
+  머리글과 첫 주 사이의 가로선은 **한 줄만** 둔다(머리글 아래선과 첫 주 위선을 겹쳐 그리면 그 줄만 2px 로 두꺼워진다).
+- 칸 크기: 폭 51px(화면 358px ÷ 7), 높이 **72px**. 포스터 2:3 비율에 가깝게 맞춘 값이다.
+- 기록 있음: **그날 본 영화의 포스터를 칸에 깐다**(`object-fit: cover`).
+  여러 편이면 뒤 포스터가 **왼쪽으로 6px 씩 삐져나오게 겹친다** — 한 칸에 최대 3장까지 그리고,
+  네 편부터는 겹쳐도 알아볼 수 없어 오른쪽 아래에 `+N` 뱃지(`--accent`)로 적는다.
+  겹친 포스터끼리는 왼쪽에 어두운 1px 그림자를 둬 경계가 보이게 한다(어두운 포스터끼리 붙어 보인다).
+  포스터를 수십 장 깔므로 TMDB 이미지는 목록용 `w342` 가 아니라 **`w185`** 를 쓴다.
+- 날짜 숫자: 포스터 위에서는 그냥 두면 안 읽혀 **어두운 칩**(`rgba(18,18,18,0.78)`, `--radius 4px`)을 깐다.
+  기록이 없는 칸은 칩 없이 글자만 둔다.
+- 선택된 날짜: 2px `--accent` 테두리. **`::after` 로 올린다** — `inset box-shadow` 는 자식인 포스터에 가려진다.
+
+> 처음 규칙은 "기록 있음 = `--bg-surface-alt` + 하단에 `--accent` 점(4px)" 이었다.
+> 2026-11-26 사용자 요청으로 포스터를 깔기로 바꿨다. 무엇을 봤는지 달력만 봐도 알 수 있게 하려는 것이다.
 
 **칩 / 토글 / 태그 필터**
 - 기본: 투명 배경, 1px `--border-light` 테두리, `--text-secondary` 텍스트, `--radius-pill`.
@@ -140,7 +160,7 @@
 ### 4.4 하단 탭바 / 상단 헤더
 
 - 탭바: 배경 `--bg-surface`, 상단 테두리 1px `--border`. 선택된 탭 아이콘·라벨 `--accent`, 비선택 `--text-secondary`.
-- 헤더: 배경 `--bg-surface`, 하단 테두리 1px `--border`, 타이틀은 Title(세리프).
+- 헤더: 배경 `--bg-surface`, 하단 테두리 1px `--border`, 타이틀은 Title.
 
 ### 4.5 아이콘
 

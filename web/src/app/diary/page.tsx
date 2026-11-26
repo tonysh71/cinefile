@@ -2,13 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { describeChannel, type ViewingRecordWithMovie } from "@/shared/domain";
 import { Stars } from "../log/StarRating";
 import { Poster } from "../log/Poster";
 import { TabBar } from "../TabBar";
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+/** 달력 한 칸에 겹쳐 보여줄 포스터 수. 51px 칸에서 이보다 많이 겹치면 알아볼 수 없다. */
+const MAX_DAY_POSTERS = 3;
 
 function monthKey(year: number, month: number): string {
   return `${year}-${String(month).padStart(2, "0")}`;
@@ -82,19 +85,14 @@ export default function DiaryPage() {
 
   const firstWeekday = new Date(cursor.year, cursor.month - 1, 1).getDay();
   const daysInMonth = new Date(cursor.year, cursor.month, 0).getDate();
+  // 마지막 주도 7칸을 채운다. 뒤를 비워 두면 그 줄만 격자선이 중간에 끊긴다.
+  const leadingBlanks = firstWeekday;
+  const trailingBlanks = (7 - ((leadingBlanks + daysInMonth) % 7)) % 7;
   const cells: (number | null)[] = [
-    ...Array<null>(firstWeekday).fill(null),
+    ...Array<null>(leadingBlanks).fill(null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+    ...Array<null>(trailingBlanks).fill(null),
   ];
-
-  async function logout() {
-    await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "logout" }),
-    });
-    router.replace("/login");
-  }
 
   function shiftMonth(delta: number) {
     const next = new Date(cursor!.year, cursor!.month - 1 + delta, 1);
@@ -108,9 +106,9 @@ export default function DiaryPage() {
   return (
     <>
       <header className="screen-header">
-        <button className="back" type="button" onClick={logout}>
-          로그아웃
-        </button>
+        <Link className="back" href="/me">
+          ‹
+        </Link>
         <span className="title">다이어리</span>
         <Link className="header-action" href="/log/new" aria-label="관람 기록 남기기">
           ＋
@@ -140,16 +138,41 @@ export default function DiaryPage() {
             if (day === null) return <span className="calendar-cell empty-cell" key={`b${index}`} />;
             const key = `${monthKey(cursor.year, cursor.month)}-${String(day).padStart(2, "0")}`;
             const dayRecords = byDay.get(key);
+            // 그날 본 영화의 포스터를 칸에 깐다. 여러 편이면 뒤 포스터가 왼쪽으로
+            // 조금씩 삐져나오게 겹친다. 네 편부터는 겹쳐도 알아볼 수 없어 +N 으로 적는다.
+            const shownPosters = dayRecords?.slice(0, MAX_DAY_POSTERS) ?? [];
+            const hiddenCount = (dayRecords?.length ?? 0) - shownPosters.length;
+
             return (
               <button
                 type="button"
                 key={key}
-                className="calendar-cell"
+                className={dayRecords ? "calendar-cell has-record" : "calendar-cell"}
                 aria-pressed={selectedDay === key}
+                aria-label={
+                  dayRecords ? `${day}일, ${dayRecords.length}편 관람` : `${day}일`
+                }
                 onClick={() => setSelectedDay(selectedDay === key ? null : key)}
               >
+                {shownPosters.length > 0 && (
+                  <span
+                    className="day-posters"
+                    aria-hidden="true"
+                    style={{ "--stack": shownPosters.length } as CSSProperties}
+                  >
+                    {shownPosters.map((record) => (
+                      <Poster
+                        key={record.id}
+                        className="day-poster"
+                        size="w185"
+                        path={record.movie.posterPath}
+                        alt={record.movie.title}
+                      />
+                    ))}
+                  </span>
+                )}
                 <span className="day-number">{day}</span>
-                {dayRecords && <span className="day-mark">★{dayRecords.length > 1 ? dayRecords.length : ""}</span>}
+                {hiddenCount > 0 && <span className="day-more">+{hiddenCount}</span>}
               </button>
             );
           })}
@@ -201,7 +224,7 @@ export default function DiaryPage() {
         )}
       </main>
 
-      <TabBar current="diary" />
+      <TabBar current="me" />
     </>
   );
 }

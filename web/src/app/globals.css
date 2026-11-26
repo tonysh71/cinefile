@@ -45,9 +45,11 @@ body {
   background: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* 기준 폭 390px. PC에서도 열리되 모바일 폭을 유지한다. */
@@ -75,7 +77,7 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -97,7 +99,7 @@ body {
 .display {
   font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
   margin: 0;
 }
@@ -111,7 +113,9 @@ body {
 .source-note {
   font-size: 12px;
   color: var(--text-disabled);
-  margin: 0;
+  /* 바로 위가 포스터 격자일 때 붙어 보여서 위쪽 여백을 둔다.
+     자리를 직접 잡는 화면(영화 상세·기록 작성)은 각자 margin-top 을 덮어쓴다. */
+  margin: var(--space-5) 0 0;
 }
 
 /* 입력 */
@@ -123,7 +127,7 @@ body {
 
 .field > label {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 input,
@@ -156,7 +160,7 @@ select:focus {
   border-radius: var(--radius-sm);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -206,12 +210,12 @@ select:focus {
 .card-title {
   font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
 .card-meta {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -248,7 +252,7 @@ select:focus {
 .rating-value {
   font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--accent);
 }
 
@@ -290,7 +294,7 @@ select:focus {
 .screen-header .title {
   font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .screen-header .back {
@@ -345,7 +349,7 @@ select:focus {
 .month-label {
   font-family: var(--font-sans);
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .calendar {
@@ -363,13 +367,14 @@ select:focus {
   font-size: 12px;
   color: var(--text-secondary);
   background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
 }
 
 .calendar-cell {
   position: relative;
-  min-height: 52px;
-  padding: 6px;
+  /* 칸 폭이 51px(358 / 7)이라 72px 높이면 2:3 포스터에 가깝다. */
+  min-height: 72px;
+  padding: 0;
   background: var(--bg-base);
   border: none;
   border-top: 1px solid var(--border);
@@ -378,12 +383,16 @@ select:focus {
   color: var(--text-secondary);
   text-align: left;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  /* 포스터가 칸 밖으로 나가지 않게. */
+  overflow: hidden;
 }
 
-.calendar-cell:nth-child(7n + 7) {
+/* 7열의 오른쪽 선은 바깥 테두리와 겹치므로 지운다.
+   요일 머리글 7칸이 격자의 1~7번째 자식이라 요일·날짜 칸 모두 nth-child(7n) 이 7열이다.
+   머리글과 첫 주 사이의 가로선은 .calendar-cell 의 border-top 하나만 쓴다
+   (머리글에 border-bottom 을 같이 두면 그 줄만 2px 로 두꺼워진다). */
+.calendar-weekday:nth-child(7n),
+.calendar-cell:nth-child(7n) {
   border-right: none;
 }
 
@@ -392,18 +401,78 @@ select:focus {
   cursor: default;
 }
 
-.calendar-cell[aria-pressed="true"] {
+/* 선택 표시는 ::after 로 올린다. inset box-shadow 는 자식인 포스터에 가려진다. */
+.calendar-cell[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+  pointer-events: none;
+}
+
+.calendar-cell[aria-pressed="true"]:not(.has-record) {
   background: var(--bg-surface-alt);
-  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* 그날 본 영화의 포스터. 여러 편이면 뒤 포스터가 왼쪽으로 6px 씩 삐져나오게 겹친다.
+   --stack 은 실제로 그리는 장수(최대 3)로, 겹친 전체가 칸 안에 들어오도록 폭을 줄인다. */
+.day-posters {
+  position: absolute;
+  inset: 0;
+}
+
+.day-poster {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(100% - (var(--stack) - 1) * 6px);
+  object-fit: cover;
+  /* 겹친 포스터끼리 경계가 보이게. 포스터가 어두우면 서로 붙어 보인다. */
+  box-shadow: -1px 0 0 rgba(0, 0, 0, 0.6);
+  /* 포스터가 없는 영화의 자리표시자. */
+  background: linear-gradient(145deg, #3a3a3a, #1c1c1c);
+  font-size: 0;
+}
+
+/* 뒤에서 앞으로. 뒤에 쓴 것이 자연스럽게 위에 깔린다. */
+.day-poster:nth-child(1) {
+  left: 0;
+}
+
+.day-poster:nth-child(2) {
+  left: 6px;
+}
+
+.day-poster:nth-child(3) {
+  left: 12px;
 }
 
 .day-number {
+  position: absolute;
+  top: 3px;
+  left: 3px;
   font-size: 12px;
 }
 
-.day-mark {
-  font-size: 11px;
-  color: var(--accent);
+/* 포스터 위에 올라가면 그냥은 안 읽혀서 어두운 칩을 깐다. */
+.calendar-cell.has-record .day-number {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(18, 18, 18, 0.78);
+  color: var(--text-primary);
+}
+
+/* 네 편부터는 겹쳐도 알아볼 수 없어 숫자로 적는다. */
+.day-more {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-on);
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .year-summary {
@@ -465,7 +534,7 @@ select:focus {
   color: var(--bg-base);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -508,6 +577,110 @@ select:focus {
   min-width: 0;
 }
 
+/* 영화 선택 격자 — 한 줄에 한 편씩 세로로 늘어놓으면 몇 편 못 보고
+   계속 스크롤해야 해서 포스터를 격자로 펼친다 (사용자 결정).
+   390px 폭에서 3열: 좌우 패딩 16px, 칸 사이 8px -> 칸 폭 약 113px. */
+.poster-grid {
+  list-style: none;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  display: grid;
+  /* minmax(0, 1fr) 로 써야 한다. 그냥 1fr 이면 칸의 최소 폭이 내용물의 min-content
+     (포스터 원본 342px, 안 잘리는 제목)로 잡혀 칸 폭이 제각각이 되고 화면 밖으로 넘친다. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4) var(--space-2);
+}
+
+.poster-grid > li {
+  min-width: 0;
+}
+
+.poster-card {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: inherit;
+  color: var(--text-primary);
+  /* 영화 선택에서는 <button>, 피드·검색에서는 <a> 로 쓴다. 둘 다 받는다. */
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* 격자 안에서는 썸네일이 칸 폭을 꽉 채운다 (목록용 52x76 대신 2:3 비율). */
+.poster-card .poster-thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.poster-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  /* 제목은 한 줄이든 두 줄이든 두 줄 높이를 차지한다 — 그래야 아래 연도·감독 줄이
+     칸마다 들쭉날쭉하지 않고 같은 높이에 선다. 두 줄을 넘으면 말줄임. */
+  min-height: calc(2 * 1.35em);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.poster-card-meta {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poster-card:active .poster-thumb {
+  border-color: var(--accent);
+}
+
+/* 칸 위에 겹쳐 놓는 액션 버튼. 격자에서는 행 옆에 버튼을 둘 자리가 없어
+   포스터 오른쪽 위 모서리에 올린다 (검색 화면의 보고싶어요 토글). */
+.poster-card-stack {
+  position: relative;
+  /* <span> 으로 쓰므로 block 을 명시해야 폭을 받는다 (<li> 안에 <div> 를 넣지 않으려고 span). */
+  display: block;
+}
+
+.poster-card-action {
+  position: absolute;
+  top: var(--space-1);
+  right: var(--space-1);
+}
+
+.poster-card-action .toggle-button {
+  width: 32px;
+  height: 32px;
+  /* 포스터 그림 위에 얹히므로 배경을 깔아야 아이콘이 보인다. */
+  background: rgba(18, 18, 18, 0.72);
+  border-color: rgba(245, 243, 239, 0.35);
+  color: var(--text-primary);
+}
+
+.poster-card-action .toggle-button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
+
+.poster-card-action .toggle-button svg {
+  width: 16px;
+  height: 16px;
+}
+
 .poster-thumb {
   width: 52px;
   height: 76px;
@@ -526,7 +699,7 @@ select:focus {
 .movie-title {
   font-family: var(--font-sans);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .movie-sub {
@@ -548,12 +721,12 @@ select:focus {
 
 .field-label .name {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .field-label .tag {
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.3px;
   color: var(--text-secondary);
 }
@@ -611,7 +784,7 @@ select:focus {
 .rating-value {
   font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-primary);
 }
 
@@ -656,7 +829,7 @@ select:focus {
 
 .picked-name {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* 칩 — 상영 포맷 */
@@ -681,7 +854,7 @@ select:focus {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-on);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 textarea {
@@ -747,7 +920,7 @@ textarea:focus {
   padding: 11px 0;
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-light);
   color: var(--text-secondary);
@@ -801,7 +974,7 @@ textarea:focus {
 
 .tabbar a[aria-current="page"] {
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* ===== 보고싶어요 ===== */
@@ -820,7 +993,7 @@ textarea:focus {
 .section-label {
   margin: var(--space-5) 0 var(--space-2);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
@@ -919,7 +1092,7 @@ textarea:focus {
   color: var(--text-secondary);
   font-family: inherit;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -950,7 +1123,7 @@ textarea:focus {
 
 .review-author {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .review-foot {
@@ -1007,7 +1180,7 @@ textarea:focus {
 .profile-nickname {
   font-family: var(--font-sans);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.3;
 }
 
@@ -1124,7 +1297,7 @@ textarea:focus {
 
 .comment-author {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .comment-meta {
@@ -1215,7 +1388,7 @@ textarea:focus {
 .stat-number {
   font-family: var(--font-sans);
   font-size: 20px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .nav-row {
@@ -1233,7 +1406,7 @@ textarea:focus {
 
 .nav-row-title {
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .nav-row-chevron {
@@ -1247,4 +1420,19 @@ textarea:focus {
   font-size: 13px;
   color: var(--text-secondary);
   line-height: 1.7;
+}
+
+/* 제목·큰 숫자는 자간을 좁힌다.
+   Pretendard 기본 자간으로 큰 글자를 쓰면 글자 사이가 띄엄띄엄해 보인다.
+   파일 끝에 두는 이유: 위에서 정의한 제목 규칙들을 뒤에서 한 번에 덮는다. */
+.header h1,
+.display,
+.card-title,
+.screen-header .title,
+.month-label,
+.profile-nickname,
+.stat-total strong,
+.stat-number,
+.rating-value {
+  letter-spacing: -0.02em;
 }
