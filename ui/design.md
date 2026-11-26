@@ -58,15 +58,17 @@
 
 | 역할 | 폰트 | 비고 |
 |---|---|---|
-| 포인트(세리프) | `Noto Serif KR` | 화면 큰 타이틀, 영화 제목, 별점 숫자, 통계 핵심 수치 |
-| 본문(산세리프) | `Pretendard`, 대체: `-apple-system, "Noto Sans KR", sans-serif` | 그 외 모든 UI 텍스트(라벨, 버튼, 입력, 캡션) |
+| 전체 | `Pretendard`, 대체: `-apple-system, "Noto Sans KR", sans-serif` | 모든 UI 텍스트. 제목·본문·숫자를 한 글꼴로 쓴다 |
+
+처음에는 제목·영화 제목·별점 숫자에 세리프(`Noto Serif KR`)를 포인트로 썼으나,
+구현 단계에서 **Pretendard 하나로 통일**하기로 바꿨다. 굵기와 크기만으로 위계를 만든다.
 
 ### 타입 스케일
 
 | 이름 | 폰트/굵기 | 크기 | 용도 |
 |---|---|---|---|
-| Display | Noto Serif KR, Bold | 22px | 화면 최상단 큰 타이틀(예: 영화 제목) |
-| Title | Noto Serif KR, Bold | 17px | 헤더 타이틀, 섹션 제목 |
+| Display | Pretendard, Bold | 22px | 화면 최상단 큰 타이틀(예: 영화 제목) |
+| Title | Pretendard, Bold | 17px | 헤더 타이틀, 섹션 제목 |
 | Body | Pretendard, Regular | 14px | 본문, 입력 텍스트, 리뷰 |
 | Body-Bold | Pretendard, Bold | 14px | 라벨, 버튼 텍스트 |
 | Caption | Pretendard, Regular | 12px | 메타 정보, 보조 설명 |
