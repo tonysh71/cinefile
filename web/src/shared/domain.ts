@@ -65,6 +65,8 @@ export interface PublicReview {
   watchedOn: string;
   authorId: string;
   authorNickname: string;
+  /** FR15 — 탈퇴한 회원이면 닉네임이 "탈퇴한 사용자"로 바뀌고 프로필로 가는 길도 막는다. */
+  authorWithdrawn: boolean;
   likeCount: number;
   likedByMe: boolean;
 }
@@ -175,6 +177,32 @@ export function describeChannel(
 //     | { kind: "theater"; theaterId: string | null; format: ScreeningFormat | null }
 //     | { kind: "ott"; platformId: string }
 // 지금은 저장하는 값이 없어 타입을 미리 만들지 않는다.
+
+// ===== 팔로우 · 회원 프로필 · 타임라인 (FR41·45·46) =====
+
+/** FR45 — 회원 프로필 화면의 머리말. 비회원도 볼 수 있다. */
+export interface MemberProfile {
+  id: MemberId;
+  /** FR15 — 탈퇴한 회원은 "탈퇴한 사용자"로 들어온다. */
+  nickname: string;
+  withdrawn: boolean;
+  /** FR14 — 소개글. 아직 쓰지 않았으면 null. */
+  bio: string | null;
+  followerCount: number;
+  followingCount: number;
+  /** 보는 사람이 이 회원을 팔로우했는지. 비회원이거나 본인 프로필이면 false. */
+  followedByMe: boolean;
+  /** 본인 프로필인지. 자기 자신은 팔로우할 수 없어 버튼을 숨긴다 (FR41). */
+  isMe: boolean;
+}
+
+/**
+ * FR45·46 — 어떤 영화의 리뷰인지까지 함께 보여주는 공개 리뷰.
+ * 영화 상세(FR24)에서는 영화가 이미 화면에 있어 `PublicReview` 를 그대로 쓴다.
+ */
+export interface PublicReviewWithMovie extends PublicReview {
+  movie: Movie;
+}
 
 // ---------------------------------------------------------------------------
 // 댓글 (FR42·43)
