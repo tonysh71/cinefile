@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { PublicReview } from "@/shared/domain";
 import { HeartIcon } from "../../Icons";
 import { Stars } from "../../log/StarRating";
+import { CommentThread } from "./CommentThread";
 
 /** FR42 — 공개 리뷰 좋아요. 비어 있으면 선만, 누르면 안이 채워진다. */
 function LikeButton({ review }: { review: PublicReview }) {
@@ -73,6 +74,9 @@ function ReviewCard({ review }: { review: PublicReview }) {
       <span className="review-foot">
         <LikeButton review={review} />
       </span>
+
+      {/* FR42·43 — 댓글은 새 화면으로 나가지 않고 이 카드 안에서 펼친다. */}
+      <CommentThread reviewId={review.id} />
     </li>
   );
 }

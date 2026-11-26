@@ -175,3 +175,26 @@ export function describeChannel(
 //     | { kind: "theater"; theaterId: string | null; format: ScreeningFormat | null }
 //     | { kind: "ott"; platformId: string }
 // 지금은 저장하는 값이 없어 타입을 미리 만들지 않는다.
+
+// ---------------------------------------------------------------------------
+// 댓글 (FR42·43)
+// ---------------------------------------------------------------------------
+
+/**
+ * FR42 — 공개 리뷰에 달린 댓글 한 건.
+ *
+ * `mine` 은 서버가 세션을 보고 채운다. 화면이 로그인 상태를 따로 알지 못해도
+ * 수정·삭제 버튼(FR43)을 어느 댓글에 붙일지 판단할 수 있게 하기 위해서다.
+ */
+export interface ReviewComment {
+  id: string;
+  reviewId: string;
+  body: string;
+  authorId: MemberId;
+  authorNickname: string;
+  /** ISO 문자열. 화면은 앞 10자(YYYY-MM-DD)만 쓴다. */
+  createdAt: string;
+  /** FR43 — 수정된 적이 없으면 null */
+  editedAt: string | null;
+  mine: boolean;
+}
