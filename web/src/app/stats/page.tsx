@@ -77,7 +77,7 @@ export default function StatsPage() {
   return (
     <>
       <header className="screen-header">
-        <Link className="back" href="/diary">
+        <Link className="back" href="/me">
           ‹
         </Link>
         <span className="title">관람 통계</span>
@@ -137,7 +137,7 @@ export default function StatsPage() {
         )}
       </main>
 
-      <TabBar current="diary" />
+      <TabBar current="me" />
     </>
   );
 }

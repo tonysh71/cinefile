@@ -82,19 +82,14 @@ export default function DiaryPage() {
 
   const firstWeekday = new Date(cursor.year, cursor.month - 1, 1).getDay();
   const daysInMonth = new Date(cursor.year, cursor.month, 0).getDate();
+  // 마지막 주도 7칸을 채운다. 뒤를 비워 두면 그 줄만 격자선이 중간에 끊긴다.
+  const leadingBlanks = firstWeekday;
+  const trailingBlanks = (7 - ((leadingBlanks + daysInMonth) % 7)) % 7;
   const cells: (number | null)[] = [
-    ...Array<null>(firstWeekday).fill(null),
+    ...Array<null>(leadingBlanks).fill(null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+    ...Array<null>(trailingBlanks).fill(null),
   ];
-
-  async function logout() {
-    await fetch("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "logout" }),
-    });
-    router.replace("/login");
-  }
 
   function shiftMonth(delta: number) {
     const next = new Date(cursor!.year, cursor!.month - 1 + delta, 1);
@@ -108,9 +103,9 @@ export default function DiaryPage() {
   return (
     <>
       <header className="screen-header">
-        <button className="back" type="button" onClick={logout}>
-          로그아웃
-        </button>
+        <Link className="back" href="/me">
+          ‹
+        </Link>
         <span className="title">다이어리</span>
         <Link className="header-action" href="/log/new" aria-label="관람 기록 남기기">
           ＋
@@ -201,7 +196,7 @@ export default function DiaryPage() {
         )}
       </main>
 
-      <TabBar current="diary" />
+      <TabBar current="me" />
     </>
   );
 }
