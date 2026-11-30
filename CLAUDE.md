@@ -142,6 +142,81 @@ app/ (화면)  →  app/api/ (Route Handler)  →  *.service.ts  →  *.reposito
 - `server/` 아래는 서브시스템 7개 영문 코드로 폴더를 나눈다: `account` · `catalog` · `archive` · `community` · `recommendation` · `theater` · `moderation` (모듈 뷰와 1:1).
 - 바로 아래 계층만 호출한다. 계층 건너뛰기·역방향 호출 금지.
 
+## 코드 위치와 CI/CD (강의 점검 항목 — 결정 완료)
+
+### 1. 백엔드 / 프론트엔드 코드 위치
+
+Next.js **한 프로젝트** 안에 둘 다 있다. 분리된 백엔드 서버는 없다 (CON-2: 클라우드 웹 앱 하나).
+
+| 구분 | 위치 | 파일 수 |
+|---|---|---|
+| 프론트엔드 (화면) | `web/src/app/**/page.tsx` · `layout.tsx` 와 그 옆의 컴포넌트 | 18 |
+| 백엔드 (API 진입점) | `web/src/app/api/**/route.ts` | 19 |
+| 백엔드 (도메인 규칙 · DB) | `web/src/server/<서브시스템>/*.service.ts` · `*.repository.ts` | 25 |
+| 양쪽 공용 | `web/src/shared/domain.ts` (타입 · 표시 규칙) | 1 |
+| DB 스키마 | `web/supabase/migrations/*.sql` | 13 |
+
+- 경계를 가르는 것은 폴더가 아니라 **`"use client"`** 다. 붙은 파일만 브라우저로 간다.
+- `web/src/server/**` 는 **브라우저로 가지 않는다.** 화면이 직접 import 하면 안 된다 (계층 규칙).
+- 한 저장소 · 한 배포 단위라 프론트와 백엔드가 **같이 배포된다.** 따로 올리고 내릴 수 없다.
+
+### 2. CI 서버: **GitHub Actions** (Jenkins 아님)
+
+- Jenkins 는 **상시 켜 둘 서버가 따로 필요하다.** 이 과제에는 그런 머신이 없고, 띄우면 그 자체가 관리 대상이 된다.
+- 저장소가 이미 GitHub 에 있어 Actions 는 추가 연동 없이 돈다. 비공개 저장소도 무료 할당량 안에서 쓴다.
+- 설정이 `.github/workflows/ci.yml` **한 파일**이라 코드와 같이 버전 관리된다. Jenkins 는 설정이 서버에 남아 저장소만 봐서는 알 수 없다.
+
+### 3. 코딩 → CI → CD 연결 (Hook)
+
+```
+코딩
+  │ git push
+  ▼
+GitHub ──┬── pull_request·push 이벤트 ──→ GitHub Actions (CI)
+         │                                 tsc --noEmit + eslint
+         │
+         └── Vercel GitHub App ─────────→ Vercel (CD)
+                                           브랜치 → Preview 배포
+                                           main   → 운영 배포
+```
+
+- **두 갈래는 서로를 모른다.** 같은 push 를 각자 받을 뿐이라, CI 가 빨간불이어도 Vercel 은 배포한다.
+- 이어 주는 것이 **branch protection** 이다. main 에 "CI 통과해야 머지 가능"을 켜면
+  main 에는 통과한 것만 들어오고, main 에 들어온 것만 운영 배포된다.
+  **이것을 안 켜면 CI 는 참고용 표시일 뿐이다.**
+- Preview 배포는 CI 보다 먼저 올라간다. 확인용이라 그대로 둔다
+  (다만 Preview 가 운영과 같은 Supabase DB 를 본다 — 아래 확인 사항 참고).
+- CI 는 `next build` 를 돌리지 않는다. 환경 변수가 Vercel 에만 있기 때문이고, 빌드 성공 여부는 Vercel 배포가 그대로 확인해 준다.
+
+### 4. agent · skill · MCP — **개발 과정의 도구로 쓴다** (평가 항목)
+
+강의 메모 "지금 제작 중인 과제: agent, skill, mcp 등을 미리 알고 개발할 필요 있음" 은
+**개발 과정의 도구**를 가리킨다 (사용자 확인, 2026-11-30). **평가 항목이자 권장사항**이다.
+
+CinéFile **서비스 안에 넣는 것이 아니다.** 서비스에 넣는 것은 요구사항 변경이고
+"맞춤 피드는 AI 가 아닌 규칙 기반" 제약과 부딪힌다. 기능으로 넣지 않는다.
+
+평가 항목이므로 **쓴 것으로 끝내지 않고 저장소에 남긴다.** 산출물은 `.claude/` 와 작업 로그다.
+
+| | 파일 | 하는 일 |
+|---|---|---|
+| skill | `.claude/skills/slice/` | E2E 슬라이스 한 바퀴 — 브랜치 → 구현 → 검사 → 로컬 확인 → 테스트 데이터 정리 → 작업로그 → PR |
+| skill | `.claude/skills/ui-check/` | 로컬 dev + headless Chrome 으로 390px 확인. **운영 사이트 접근 금지를 강제** |
+| skill | `.claude/skills/migration/` | 마이그레이션 SQL 작성·번호 채번·적용 안내 (CLI 미설치라 적용은 사람이) |
+| agent | `.claude/agents/feature-worker.md` | 겹치지 않는 기능 여러 개를 worktree 격리로 **병렬** 구현 |
+| agent | `.claude/agents/fr-audit.md` | FR ↔ 구현 대조. 위 "작업 규칙" 의 단계별 검증을 맡는다 |
+
+- `web/scripts/drive.mjs` — `ui-check` 가 쓰는 CDP 드라이버. **localhost 가 아니면 거부한다.**
+- 에이전트 정의는 **세션을 다시 시작해야 잡힌다** (skill 은 바로 잡힌다).
+- 실제 사용 기록은 `docs/log/작업로그.md` 에 남긴다. 2026-11-26 댓글·팔로우 병렬 작업이 첫 사례다.
+
+**MCP 는 아직 안 붙였다.** 후보는 Supabase MCP 하나다 — CLI 가 없어 마이그레이션을 13번
+대시보드에 손으로 붙여넣었는데 그 반복을 없앨 수 있다. 다만 운영 DB 가 하나뿐이라
+쓰기 권한은 위험해 `--read-only` 로 시작해야 하고(적용은 여전히 수동, 조회만 자동화),
+access token 은 `.mcp.json` 이 git 에 올라가므로 **환경변수 참조로** 넣어야 한다.
+
+---
+
 ## 확장 예정 (지금 만들지 말고 자리만 비워둔다)
 
 - **OTT 영화 관람 기록 추가 예정.** 관람기록의 극장Id·상영포맷을 하나의 "관람 경로" 타입으로 묶어 두고

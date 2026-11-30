@@ -1,0 +1,47 @@
+# CI — 코드를 올릴 때마다 타입과 린트를 검사한다.
+#
+# 배포(CD)는 여기서 하지 않는다. Vercel 의 GitHub 연동이 같은 push 를 받아 따로 배포한다
+# (브랜치 -> Preview, main -> 운영). 배포를 여기로 옮기면 Vercel 토큰을 저장소 Secrets 에
+# 넣어야 하고 Preview URL·PR 코멘트를 직접 만들어야 해서, 얻는 것 없이 관리할 것만 늘어난다.
+#
+# 이 검사와 Vercel 배포는 서로를 모른다. 둘을 잇는 것은 GitHub 의 branch protection 이다 —
+# "CI 통과해야 머지 가능"을 켜 두면 main 에는 통과한 것만 들어오고, main 에 들어온 것만
+# 운영에 배포된다. 그 설정을 끄면 이 파일은 참고용 표시일 뿐이다.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    name: 타입 · 린트 검사
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        # 앱은 저장소 루트가 아니라 web/ 안에 있다 (Vercel 의 Root Directory 와 같다).
+        working-directory: web
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # npm install 이 아니라 ci — package-lock.json 그대로 설치해 로컬과 같은 버전을 쓴다.
+      - run: npm ci
+
+      - name: 타입 검사
+        run: npx tsc --noEmit
+
+      - name: 린트
+        run: npx eslint src
+
+      # next build 는 여기서 돌리지 않는다. 환경 변수(Supabase·TMDB)가 있어야 하는데
+      # 그 값은 Vercel 에만 둔다. 빌드가 되는지는 Vercel 배포가 그대로 확인해 준다.
