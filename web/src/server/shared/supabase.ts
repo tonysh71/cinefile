@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
 function readEnv(name: string): string {
@@ -35,6 +36,19 @@ export async function createSupabaseServerClient() {
       },
     },
   );
+}
+
+/**
+ * secret 키로 도는 클라이언트. RLS 를 지나친다.
+ *
+ * **Cron(FR56·66) 처럼 로그인 세션이 없는 경로에서만 쓴다.** 사용자의 요청을 처리하는
+ * 경로에서는 절대 쓰지 않는다 — 권한 검사가 통째로 사라진다.
+ * 세션을 읽지 않으므로 쿠키도 보지 않고, 토큰을 저장하지도 않는다.
+ */
+export function createSupabaseServiceClient() {
+  return createClient(readEnv("NEXT_PUBLIC_SUPABASE_URL"), readEnv("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
 }
 
 /** 로그인한 회원의 id. 로그인하지 않았으면 null. */
