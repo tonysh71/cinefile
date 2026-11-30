@@ -181,9 +181,25 @@ GitHub ──┬── pull_request·push 이벤트 ──→ GitHub Actions (CI
 ```
 
 - **두 갈래는 서로를 모른다.** 같은 push 를 각자 받을 뿐이라, CI 가 빨간불이어도 Vercel 은 배포한다.
-- 이어 주는 것이 **branch protection** 이다. main 에 "CI 통과해야 머지 가능"을 켜면
+- 원래는 **branch protection** 으로 잇는 것이 맞다. main 에 "CI 통과해야 머지 가능"을 켜면
   main 에는 통과한 것만 들어오고, main 에 들어온 것만 운영 배포된다.
-  **이것을 안 켜면 CI 는 참고용 표시일 뿐이다.**
+- **그런데 이 저장소에서는 켤 수 없다.** 확인 결과(2026-12-01):
+
+  ```
+  GET /repos/tonysh71/cinefile/branches/main/protection  → 403
+  GET /repos/tonysh71/cinefile/rulesets                  → 403
+  "Upgrade to GitHub Pro or make this repository public to enable this feature."
+  ```
+
+  무료 플랜의 **비공개** 저장소에는 branch protection 도 rulesets 도 열리지 않는다.
+
+- 그래서 지금 **CI 는 강제되지 않는다. 표시만 된다.** 열려면 셋 중 하나다.
+  1. **GitHub Student Developer Pack** — 학생 인증을 받으면 재학 중 Pro 가 무료다.
+     저장소를 비공개로 둔 채 켤 수 있다. (아직 안 함)
+  2. **저장소를 공개로 전환** — rulesets 가 바로 열린다. 비밀은 새지 않는다
+     (`.env.local` 은 git 제외, secret 은 Vercel 에만, `NEXT_PUBLIC_*` 은 어차피 브라우저로 나가는 값).
+  3. **규율로** — PR 의 Checks 가 빨간불이면 머지하지 않는다. 지금 쓰는 방법이다.
+
 - Preview 배포는 CI 보다 먼저 올라간다. 확인용이라 그대로 둔다
   (다만 Preview 가 운영과 같은 Supabase DB 를 본다 — 아래 확인 사항 참고).
 - CI 는 `next build` 를 돌리지 않는다. 환경 변수가 Vercel 에만 있기 때문이고, 빌드 성공 여부는 Vercel 배포가 그대로 확인해 준다.

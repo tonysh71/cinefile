@@ -4,9 +4,13 @@
 # (브랜치 -> Preview, main -> 운영). 배포를 여기로 옮기면 Vercel 토큰을 저장소 Secrets 에
 # 넣어야 하고 Preview URL·PR 코멘트를 직접 만들어야 해서, 얻는 것 없이 관리할 것만 늘어난다.
 #
-# 이 검사와 Vercel 배포는 서로를 모른다. 둘을 잇는 것은 GitHub 의 branch protection 이다 —
-# "CI 통과해야 머지 가능"을 켜 두면 main 에는 통과한 것만 들어오고, main 에 들어온 것만
-# 운영에 배포된다. 그 설정을 끄면 이 파일은 참고용 표시일 뿐이다.
+# 이 검사와 Vercel 배포는 서로를 모른다. 원래 둘을 잇는 것은 GitHub 의 branch protection
+# ("CI 통과해야 머지 가능")인데, 무료 플랜의 비공개 저장소에는 그 기능도 rulesets 도
+# 열리지 않는다(403: Upgrade to GitHub Pro or make this repository public).
+#
+# 그래서 지금 이 검사는 강제되지 않고 PR 에 표시만 된다. 빨간불이면 머지하지 않는 것은
+# 사람의 몫이다. 강제하려면 GitHub Pro(학생 팩) 를 받거나 저장소를 공개로 돌려야 한다.
+# 자세한 내용은 CLAUDE.md "코딩 → CI → CD 연결" 참고.
 
 name: CI
 
