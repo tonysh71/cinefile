@@ -41,7 +41,19 @@ function toMovie(row: MovieRow): Movie {
   };
 }
 
-export function createFeedRepository(client: SupabaseClient) {
+/**
+ * `privileged` 는 secret 키로 도는 Cron 경로인지를 뜻한다 (FR56).
+ *
+ * 0013 의 입력값 함수들은 auth.uid() 로 "누구의 피드인가"를 정한다. 남의 id 를 인자로 넣어
+ * 그 사람의 팔로우 관계가 섞인 평균을 알아내지 못하게 하려고 그렇게 만들었다.
+ * Cron 에는 세션이 없어 auth.uid() 가 null 이므로, 0014 에서 id 를 인자로 받는 짝을 만들고
+ * service_role 에만 실행 권한을 줬다. 어느 쪽을 부를지는 이 계층이 정하고,
+ * service 는 그 차이를 몰라도 되게 둔다.
+ */
+export function createFeedRepository(
+  client: SupabaseClient,
+  { privileged = false }: { privileged?: boolean } = {},
+) {
   return {
     /** 후보 영화 전체. FR52 의 "내부 DB 에 저장된 영화" 가 모수다. */
     async allMovies(): Promise<Movie[]> {
@@ -86,8 +98,10 @@ export function createFeedRepository(client: SupabaseClient) {
     },
 
     /** FR53 입력값. 다른 회원의 기록이 필요해 집계 함수를 거친다. */
-    async ratingInputs(): Promise<RatingInput[]> {
-      const { data, error } = await client.rpc("feed_rating_inputs");
+    async ratingInputs(memberId: string): Promise<RatingInput[]> {
+      const { data, error } = privileged
+        ? await client.rpc("feed_rating_inputs_for", { p_member_id: memberId })
+        : await client.rpc("feed_rating_inputs");
       if (error) throw new Error(error.message);
 
       return (
@@ -99,9 +113,11 @@ export function createFeedRepository(client: SupabaseClient) {
       }));
     },
 
-    /** FR54 입력값. 내 관람 기록의 장르 분포. */
-    async myGenreCounts(): Promise<Map<string, number>> {
-      const { data, error } = await client.rpc("my_genre_counts");
+    /** FR54 입력값. 그 회원의 관람 기록 장르 분포. */
+    async genreCounts(memberId: string): Promise<Map<string, number>> {
+      const { data, error } = privileged
+        ? await client.rpc("genre_counts_for", { p_member_id: memberId })
+        : await client.rpc("my_genre_counts");
       if (error) throw new Error(error.message);
 
       return new Map(
@@ -149,6 +165,20 @@ export function createFeedRepository(client: SupabaseClient) {
           return movieRow ? { movie: toMovie(movieRow), score: Number(row.score) } : null;
         })
         .filter((entry): entry is { movie: Movie; score: number } => entry !== null);
+    },
+
+    /**
+     * FR56 — 재계산 대상 회원. 탈퇴한 회원(FR15)은 피드를 보지 않으므로 뺀다.
+     * service_role 로만 부른다. 일반 세션으로는 RLS 가 본인 행만 돌려준다.
+     */
+    async activeMemberIds(): Promise<string[]> {
+      const { data, error } = await client
+        .from("members")
+        .select("id")
+        .eq("account_status", "active");
+
+      if (error) throw new Error(error.message);
+      return (data as { id: string }[]).map((row) => row.id);
     },
 
     async lastCalculatedAt(memberId: string): Promise<string | null> {

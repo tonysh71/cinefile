@@ -88,7 +88,9 @@
 - 앱 형태: **클라우드에 배포하는 웹 앱**. iOS 네이티브를 검토했다가 되돌렸다.
 - 기술 스택: TypeScript · Next.js(App Router) 한 프로젝트 — 화면과 `/api/*`를 함께 배포 · Supabase(PostgreSQL·Auth·Storage) · Vercel
 - 지도: 카카오맵 JavaScript SDK (FR63~65)
-- SystemTimer: **Vercel Cron**. Cron 시각은 UTC 기준 (한국 04:00 = `0 19 * * *`, 매월 1일 09:00 KST = `0 0 1 * *`).
+- SystemTimer: **Vercel Cron** (`web/vercel.json`). Cron 시각은 UTC 기준 (한국 04:00 = `0 19 * * *`, 매월 1일 09:00 KST = `0 0 1 * *`).
+  Cron 경로는 `CRON_SECRET` 으로 막는다. **비밀값이 없으면 열어 두지 않고 404 를 돌려준다.**
+  Cron 은 세션이 없어 `auth.uid()` 를 못 쓰므로, 회원 id 를 인자로 받는 함수를 `service_role` 에만 열어 쓴다 (0014).
 - 사진 업로드: API가 서명 URL을 발급하고 브라우저가 Storage에 직접 올린다. 권한 확인은 API가 한다.
 - 리스트 기능(FR44) 삭제 — 번호는 재사용하지 않고 비워 둔다. 폐기한 FR 번호는 항상 비워 둔다.
 
@@ -255,6 +257,10 @@ access token 은 `.mcp.json` 이 git 에 올라가므로 **환경변수 참조�
 
 ## 배포 전 확인할 사항 (구현 단계에서 확인)
 
+- **Vercel 환경 변수에 `CRON_SECRET` 추가 + 재배포.** 넣기 전까지 `/api/cron/*` 는 **항상 404** 라
+  Cron 이 돌아도 아무 일도 일어나지 않는다(조용히 실패한다). 값은 아무 긴 임의 문자열이면 되고,
+  Vercel 이 Cron 호출에 `Authorization: Bearer <값>` 으로 붙여 준다. 로컬은 `.env.local` 에 따로 둔다.
+
 - **Vercel 환경 변수에 `TMDB_ACCESS_TOKEN` 추가 + 재배포.** 넣기 전까지 운영에서는 영화 검색이 내부 DB 결과만 돌려준다(오류 없이 조용히 내부로 떨어진다). 로컬은 `.env.local` 로 동작하므로 개발에는 지장 없다. Vercel 사이드바에 `Environment Variables` 항목이 바로 있다(Settings 안이 아니다).
 
 - **운영 DB와 개발/Preview DB 분리.** 지금은 Supabase 프로젝트가 하나라 Production·Preview가 같은 DB를 본다. Preview 배포에서 테스트하면 운영 데이터를 건드린다. 실제 사용자가 생기기 전에 Supabase 프로젝트를 dev/prod 둘로 나누고 Vercel 환경별로 다른 값을 넣어야 한다.
@@ -262,4 +268,6 @@ access token 은 `.mcp.json` 이 git 에 올라가므로 **환경변수 참조�
 - Vercel 무료 플랜의 Cron 제한(횟수·실행 시각 정확도), 함수 리전(서울 `icn1`) 선택 가능 여부
 - Supabase 서울 리전 제공 여부와 무료 플랜 용량(DB·Storage)
 - TMDB · KOBIS · 공공데이터포털 API의 호출 한도와 이용 약관 (출처 표기 CON-1)
-- 테스트로 만든 계정 정리 (Supabase → Authentication → Users)
+- ~~테스트로 만든 계정 정리~~ — **끝남 (2026-12-01).** 37개를 지우고 5개만 남겼다:
+  `tony`(실제) · 커뮤니티 시드 3개(`심야상영`·`주말극장`·`독립영화관`) · `곧탈퇴`(FR15 표시 확인용).
+  이제 secret 키가 있으므로 테스트 계정은 Admin API 로 바로 지울 수 있다 — 쌓아 두지 않는다.
