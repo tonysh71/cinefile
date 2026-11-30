@@ -188,15 +188,32 @@ GitHub ──┬── pull_request·push 이벤트 ──→ GitHub Actions (CI
   (다만 Preview 가 운영과 같은 Supabase DB 를 본다 — 아래 확인 사항 참고).
 - CI 는 `next build` 를 돌리지 않는다. 환경 변수가 Vercel 에만 있기 때문이고, 빌드 성공 여부는 Vercel 배포가 그대로 확인해 준다.
 
-### 4. agent · skill · MCP — **미정**
+### 4. agent · skill · MCP — **개발 과정의 도구로 쓴다** (평가 항목)
 
-강의 메모에 "지금 제작 중인 과제: agent, skill, mcp 등을 미리 알고 개발할 필요 있음" 이 있다.
-**무엇을 가리키는지 확정하기 전에는 코드에 넣지 않는다.** 읽는 방법이 둘이다.
+강의 메모 "지금 제작 중인 과제: agent, skill, mcp 등을 미리 알고 개발할 필요 있음" 은
+**개발 과정의 도구**를 가리킨다 (사용자 확인, 2026-11-30). **평가 항목이자 권장사항**이다.
 
-- (가) **개발 과정의 도구** — Claude Code 의 agent·skill·MCP 를 써서 개발하고, 그 과정을 보고서에 적는다.
-  이 경우 산출물은 `.claude/` 설정과 작업 로그이고 CinéFile 코드는 바뀌지 않는다.
-- (나) **서비스 기능** — CinéFile 안에 MCP 서버나 에이전트를 넣는다.
-  이 경우 **요구사항 변경**이다. 현재 FR 에 없고, "맞춤 피드는 AI 가 아닌 규칙 기반" 제약과 부딪힐 수 있다.
+CinéFile **서비스 안에 넣는 것이 아니다.** 서비스에 넣는 것은 요구사항 변경이고
+"맞춤 피드는 AI 가 아닌 규칙 기반" 제약과 부딪힌다. 기능으로 넣지 않는다.
+
+평가 항목이므로 **쓴 것으로 끝내지 않고 저장소에 남긴다.** 산출물은 `.claude/` 와 작업 로그다.
+
+| | 파일 | 하는 일 |
+|---|---|---|
+| skill | `.claude/skills/slice/` | E2E 슬라이스 한 바퀴 — 브랜치 → 구현 → 검사 → 로컬 확인 → 테스트 데이터 정리 → 작업로그 → PR |
+| skill | `.claude/skills/ui-check/` | 로컬 dev + headless Chrome 으로 390px 확인. **운영 사이트 접근 금지를 강제** |
+| skill | `.claude/skills/migration/` | 마이그레이션 SQL 작성·번호 채번·적용 안내 (CLI 미설치라 적용은 사람이) |
+| agent | `.claude/agents/feature-worker.md` | 겹치지 않는 기능 여러 개를 worktree 격리로 **병렬** 구현 |
+| agent | `.claude/agents/fr-audit.md` | FR ↔ 구현 대조. 위 "작업 규칙" 의 단계별 검증을 맡는다 |
+
+- `web/scripts/drive.mjs` — `ui-check` 가 쓰는 CDP 드라이버. **localhost 가 아니면 거부한다.**
+- 에이전트 정의는 **세션을 다시 시작해야 잡힌다** (skill 은 바로 잡힌다).
+- 실제 사용 기록은 `docs/log/작업로그.md` 에 남긴다. 2026-11-26 댓글·팔로우 병렬 작업이 첫 사례다.
+
+**MCP 는 아직 안 붙였다.** 후보는 Supabase MCP 하나다 — CLI 가 없어 마이그레이션을 13번
+대시보드에 손으로 붙여넣었는데 그 반복을 없앨 수 있다. 다만 운영 DB 가 하나뿐이라
+쓰기 권한은 위험해 `--read-only` 로 시작해야 하고(적용은 여전히 수동, 조회만 자동화),
+access token 은 `.mcp.json` 이 git 에 올라가므로 **환경변수 참조로** 넣어야 한다.
 
 ---
 
