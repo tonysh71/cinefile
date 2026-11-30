@@ -37,6 +37,9 @@ export const Policy = {
   /** FR11 — 닉네임 길이. DB의 members.nickname check 제약과 같은 값이어야 한다. */
   nicknameMinLength: 1,
   nicknameMaxLength: 20,
+
+  /** FR11 — 비밀번호는 영문과 숫자를 포함한 8자 이상 */
+  passwordMinLength: 8,
 } as const;
 
 /** FR31 — 범위와 0.5 단위를 함께 본다. 0.5는 2의 거듭제곱의 역수라 배수 판정이 부동소수점에서도 정확하다. */
@@ -44,6 +47,15 @@ export function isValidRating(value: number): boolean {
   if (!Number.isFinite(value)) return false;
   if (value < Policy.ratingMin || value > Policy.ratingMax) return false;
   return value * 2 === Math.floor(value * 2);
+}
+
+/**
+ * FR11 — 길이와 "영문·숫자를 모두 포함"을 함께 본다.
+ * 기호는 요구사항이 요구하지도 금지하지도 않아 막지 않는다.
+ */
+export function isValidPassword(value: string): boolean {
+  if (value.length < Policy.passwordMinLength) return false;
+  return /[A-Za-z]/.test(value) && /[0-9]/.test(value);
 }
 
 /** 관람일은 날짜만 쓴다 (YYYY-MM-DD). */
