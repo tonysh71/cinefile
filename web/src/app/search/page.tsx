@@ -14,6 +14,9 @@ export default function SearchPage() {
 
   useEffect(() => {
     let cancelled = false;
+    // 검색어가 바뀌면 디바운스를 걸고 서버에 묻는다. 그 사이를 "불러오는 중"으로
+    // 두려면 비동기 요청을 시작하기 전에 플래그를 세워야 한다. 렌더 중에는 알 수 없는 값이다.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     const timer = setTimeout(async () => {
       const response = await fetch(`/api/movies?q=${encodeURIComponent(query)}`);

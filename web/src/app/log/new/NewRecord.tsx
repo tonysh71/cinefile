@@ -16,6 +16,10 @@ export function NewRecord({ presetMovieId }: { presetMovieId: string | null }) {
   const [todayValue, setTodayValue] = useState("");
 
   useEffect(() => {
+    // Next 16 은 렌더 중 new Date() 를 막는다 — 서버와 브라우저의 "오늘"이 달라
+    // prerender 결과가 어긋나기 때문이다. 그래서 오늘 날짜는 마운트된 뒤 effect 에서
+    // 한 번 넣는다. 의도한 패턴이라 규칙을 끈다.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setTodayValue(today());
   }, []);
 
