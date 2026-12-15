@@ -33,6 +33,10 @@ def md(name: str, start: str | None = None, end: str | None = None) -> tuple:
         j = text.find(end)
         if j >= 0:
             text = text[:j]
+    # 끝 표식을 잘못 잡으면(예: "---" 가 표 구분선 |---| 에 걸림) 조각이 통째로
+    # 사라지는데 오류 없이 넘어간다. 너무 짧으면 눈에 띄게 알린다.
+    if start and len(text.strip()) < 120:
+        print(f"  ! 조각이 너무 짧다 ({len(text.strip())}자): {name} / {start[:40]!r} → {end!r}")
     return ("md", text)
 
 
@@ -45,7 +49,7 @@ def img(filename: str, width_in: float = 6.2) -> tuple:
 PLAN = [
     ("제목", 0, [md("1_과제개요", "## 1.1 제목", "## 1.2")]),
     ("요구사항 간략본", 0, [md("1_과제개요", "## 1.2 요구사항 간략본", "## 1.3")]),
-    ("과제 완료정보", 0, [md("1_과제개요", "## 1.3 과제 완료정보", "**서비스 URL:**")]),
+    ("코드 github URL:", 0, [md("1_과제개요", "## 1.3 과제 완료정보", None)]),
     ("요구사항 (과제2)", 1, [md("2-1_요구사항")]),
     ("사용자 인터페이스(UI) (과제3)", 0, [md("2-2_UI", None, "## 2.2.1")]),
     ("Information Architecture(IA)", 0,
@@ -76,7 +80,7 @@ PLAN = [
     ("프로젝트 개발 과정에서 AI를 적용한 대상과 구체적인 활용 방법을 설명하고, 개발 경험을 통해 습득한 본인의 AI 활용 노하우를 기술하시오.", 0,
      [md("3_AI활용", "## 3.2 AI를 적용한 대상과 활용 방법, 습득한 노하우", "## 3.3")]),
     ("프로젝트 개발과정에서 AI로 생성된 코드를 어떻게 테스트하고 검증하였는지 설명하시오.", 0,
-     [md("3_AI활용", "## 3.3 AI로 생성된 코드를 어떻게 테스트·검증했는가", "---")]),
+     [md("3_AI활용", "## 3.3 AI로 생성된 코드를 어떻게 테스트·검증했는가", "## 3.4")]),
     ("효율적인 점", 2, [md("3_AI활용", "### 효율적인 점", "### 사용 시 주의해야 할 점")]),
     ("사용시 주의사항", 2, [md("3_AI활용", "### 사용 시 주의해야 할 점", "## 3.5")]),
     ("소프트웨어의 개발 및 유지보수 방식", 1,
@@ -92,6 +96,12 @@ PLAN = [
     ("추가하고 싶은 기능 또는 새롭게 진행해 보고 싶은 개발 프로젝트…", 0,
      [md("4_회고_재료", "### 추가하고 싶은 기능", None)]),
 ]
+
+# 본문 라벨 줄에 채울 값
+LABELS = {
+    "서비스 URL:": "https://cinefile-sepia.vercel.app",
+    "코드 github URL:": "https://github.com/tonysh71/cinefile",
+}
 
 # 표지에 채울 값
 COVER = {
@@ -231,6 +241,17 @@ def main(src: str, dst: str) -> None:
             return re.sub(r"<w:p[ >].*?</w:p>", one_para, row, count=0, flags=re.S)
         return re.sub(r"<w:tr[ >].*?</w:tr>", one_row, tbl, flags=re.S)
 
+    # ── 본문의 라벨 줄에 값 채우기 ──────────────────────────────
+    # 템플릿에 "서비스 URL:" 같은 라벨만 있고 값 칸이 비어 있다.
+    for label, value in LABELS.items():
+        for i, p in enumerate(paras):
+            if p.startswith("<w:tbl>") or text_of(p) != label:
+                continue
+            run = (f'<w:r><w:rPr><w:sz w:val="20"/></w:rPr>'
+                   f'<w:t xml:space="preserve"> {M.esc(value)}</w:t></w:r>')
+            paras[i] = p[: -len("</w:p>")] + run + "</w:p>"
+            break
+
     cover_done = False
     for i, p in enumerate(paras):
         if p.startswith("<w:tbl>") and not cover_done:
@@ -245,6 +266,18 @@ def main(src: str, dst: str) -> None:
         st = re.search(r'w:pStyle w:val="(Heading\d)"', p)
         if st:
             drop.add(i)
+
+    # ── 빈 문단이 연달아 있으면 하나만 남긴다 ───────────────────
+    # 템플릿의 자리표시자를 지우고 남은 빈 줄이 겹쳐 여백이 커진다.
+    prev_empty = False
+    for i, p in enumerate(paras):
+        if p.startswith("<w:tbl>"):
+            prev_empty = False
+            continue
+        empty = not text_of(p) and "<w:drawing>" not in p
+        if empty and prev_empty:
+            drop.add(i)
+        prev_empty = empty
 
     # ── 사용자가 본문을 제목 스타일로 쓴 곳을 본문으로 되돌린다 ──
     # 4.1 의 직접 쓴 문단이 Heading4 로 되어 있어 300자짜리 제목이 된다.
