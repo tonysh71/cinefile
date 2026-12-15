@@ -155,7 +155,7 @@ def main(src: str, dst: str) -> None:
         name = os.path.basename(path)
         return (
             # pPr 안의 차례는 스키마가 정한다 — spacing 이 jc 보다 먼저 와야 한다.
-            '<w:p><w:pPr><w:spacing w:before="120" w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
+            '<w:p><w:pPr><w:spacing w:before="40" w:after="40"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
             f'<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
             f'<wp:docPr id="{900+idx}" name="그림 {idx}"/><a:graphic '
             'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData '
@@ -269,6 +269,27 @@ def main(src: str, dst: str) -> None:
     doc = doc[:first] + "".join(rebuilt) + doc[last:]
 
     io.open(doc_path, "w", encoding="utf-8").write(doc)
+
+    # ── 제목 앞뒤 여백 줄이기 ───────────────────────────────────
+    # 템플릿 기본값(제목1 앞 14pt 등)이 제목 70여 개에 걸려 쪽수를 먹는다.
+    styles_path = os.path.join(work, "word", "styles.xml")
+    st = io.open(styles_path, encoding="utf-8").read()
+    for sid, before, after in (("Heading1", 120, 40), ("Heading2", 80, 40),
+                               ("Heading3", 80, 40), ("Heading4", 80, 40)):
+        m = re.search(r'(<w:style [^>]*w:styleId="%s">)(.*?)(</w:style>)' % sid, st, re.S)
+        if not m:
+            continue
+        body = m.group(2)
+        new_sp = f'<w:spacing w:before="{before}" w:after="{after}"/>'
+        if "<w:spacing" in body:
+            body = re.sub(r"<w:spacing[^/]*/>", new_sp, body, count=1)
+        elif "<w:pPr>" in body:
+            body = body.replace("<w:pPr>", "<w:pPr>" + new_sp, 1)
+        else:
+            body = body.replace(m.group(1), "", 0) or body
+            body = f"<w:pPr>{new_sp}</w:pPr>" + body
+        st = st[:m.start()] + m.group(1) + body + m.group(3) + st[m.end():]
+    io.open(styles_path, "w", encoding="utf-8").write(st)
 
     # 관계와 콘텐츠 타입
     rels = rels.replace("</Relationships>", "".join(added_rels) + "</Relationships>")

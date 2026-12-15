@@ -122,7 +122,9 @@ def table(rows: list[list[str]]) -> str:
         f'<w:tbl><w:tblPr><w:tblW w:w="{total}" w:type="dxa"/>{borders}'
         f'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>{grid}</w:tblGrid>{body}</w:tbl>'
         # 표 뒤에 빈 문단이 없으면 Word 가 다음 표와 붙여 버린다.
-        '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p>'
+        # 다만 기본 글자 크기면 한 줄을 통째로 먹으므로 4pt 로 줄인다.
+        '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>'
+        '<w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>'
     )
 
 
