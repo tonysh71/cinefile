@@ -61,6 +61,12 @@ export function isValidPassword(value: string): boolean {
 /** 관람일은 날짜만 쓴다 (YYYY-MM-DD). */
 export function isValidWatchedOn(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+
   const parsed = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(parsed.getTime());
+  if (Number.isNaN(parsed.getTime())) return false;
+
+  // "2026-02-30" 은 Invalid Date 가 아니라 3월 2일로 굴러간다. 그대로 두면 없는 날짜가
+  // 관람일로 들어오고, date 컬럼에 넣는 순간 DB 가 거절해 500 이 된다.
+  // 되돌려 비교해서 굴러간 값을 걸러 낸다.
+  return parsed.toISOString().slice(0, 10) === value;
 }

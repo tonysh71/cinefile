@@ -40,7 +40,13 @@ export function createMeService(client: SupabaseClient) {
       }
 
       // "내 것" 조회는 RLS 에만 기대지 않고 member_id 를 명시적으로 건다.
-      const [watchedThisYear, watchlistCount, followerCount, followingCount] = await Promise.all([
+      const [
+        watchedThisYear,
+        watchlistCount,
+        followerCount,
+        followingCount,
+        unreadNotificationCount,
+      ] = await Promise.all([
         client
           .from("viewing_records")
           .select("id", countOnly)
@@ -56,6 +62,13 @@ export function createMeService(client: SupabaseClient) {
           .then(unwrap),
         client.from("follows").select("follower_id", countOnly).eq("followee_id", memberId).then(unwrap),
         client.from("follows").select("followee_id", countOnly).eq("follower_id", memberId).then(unwrap),
+        // FR74 — 안 읽은 알림 수. 이 파일의 다른 숫자들과 같은 방식으로 센다.
+        client
+          .from("notifications")
+          .select("id", countOnly)
+          .eq("member_id", memberId)
+          .is("read_at", null)
+          .then(unwrap),
       ]);
 
       return {
@@ -67,6 +80,7 @@ export function createMeService(client: SupabaseClient) {
         watchlistCount,
         followerCount,
         followingCount,
+        unreadNotificationCount,
       };
     },
 

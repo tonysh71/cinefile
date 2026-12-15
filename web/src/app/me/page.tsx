@@ -84,6 +84,19 @@ export default function MyPage() {
 
             <ul className="list">
               <li>
+                <Link className="nav-row" href="/notifications">
+                  <span>
+                    <span className="nav-row-title">알림</span>
+                    <span className="card-meta" style={{ display: "block" }}>
+                      {summary.unreadNotificationCount > 0
+                        ? `안 읽은 알림 ${summary.unreadNotificationCount}건`
+                        : "새 알림 없음"}
+                    </span>
+                  </span>
+                  <span className="nav-row-chevron">›</span>
+                </Link>
+              </li>
+              <li>
                 <Link className="nav-row" href="/diary">
                   <span>
                     <span className="nav-row-title">다이어리</span>
