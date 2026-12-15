@@ -23,7 +23,8 @@ headless Chrome 을 띄운 뒤 `scripts/render-mermaid.mjs` 를 돌린다.
 
 node scripts/render-mermaid.mjs ui/ia.md                          docs/report/images/2-2-1_IA.png
 node scripts/render-mermaid.mjs ui/userflow.md                    docs/report/images/2-2-2_Userflow.png
-node scripts/render-mermaid.mjs docs/report/diagrams/module-view.mmd docs/report/images/2-4-1_모듈뷰.png
+node scripts/render-mermaid.mjs docs/report/diagrams/module-view.mmd     docs/report/images/2-4-1_모듈뷰.png
+node scripts/render-mermaid.mjs docs/report/diagrams/deployment-view.mmd docs/report/images/2-4-3_운영환경.png
 ```
 
 ## 보고서 절 ↔ 그림
@@ -33,9 +34,18 @@ node scripts/render-mermaid.mjs docs/report/diagrams/module-view.mmd docs/report
 | 2.2.1 Information Architecture | `2-2-1_IA.png` | `ui/ia.md` 의 mermaid 블록 |
 | 2.2.2 대표 기능 Userflow | `2-2-2_Userflow.png` | `ui/userflow.md` 의 mermaid 블록 |
 | 2.4.1 모듈뷰 | `2-4-1_모듈뷰.png` | `docs/report/diagrams/module-view.mmd` |
+| 2.4.3 할당뷰 — 운영환경 | `2-4-3_운영환경.png` | `docs/report/diagrams/deployment-view.mmd` |
 
 2.2.3 Wireframe·2.2.4 Mockup 은 Mermaid 가 아니라 HTML(`ui/wireframe/`·`ui/mockup/`)이라
 브라우저에서 직접 캡처한다.
+
+## 글로 쓴 절 (docx 에 붙여 넣을 본문)
+
+| 절 | 파일 |
+|---|---|
+| 2.4.1 모듈 설명 | `2-4-1_모듈뷰_설명.md` |
+| 2.4.2 할당뷰 — 코드 폴더구조 | `2-4-2_할당뷰_코드폴더구조.md` |
+| 2.4.3 할당뷰 — 운영환경 (설계 근거 포함) | `2-4-3_할당뷰_운영환경.md` |
 
 ## 다이어그램을 고칠 때
 
