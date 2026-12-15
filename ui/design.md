@@ -112,7 +112,8 @@
 | Primary | `--accent` | `--accent-on`, Body-Bold | 없음 | 저장, 로그인, 가입 완료처럼 화면당 핵심 액션 1개 |
 | Secondary (Outline) | 투명 | `--text-primary`, Body-Bold | 1px `--border-light` | 취소, 보조 액션 |
 | Text | 투명 | `--accent`, Body-Bold | 없음 | "더보기", "통계 더보기 >" 같은 인라인 링크형 액션 |
-| Danger | 투명 | `--danger`, Body-Bold | 1px `--danger` | 신고하기, 삭제, 탈퇴 |
+| Danger (외곽선) | 투명 | `--danger`, Body-Bold | 1px `--danger` | 신고하기 |
+| Danger (채움) | `--danger` | `--bg-base`, Body-Bold | 없음 | **되돌릴 수 없는** 확정: 회원 탈퇴, 관람 기록 삭제 |
 | Disabled | `--bg-surface-alt` | `--text-disabled` | 없음 | 필수값 미입력 시 저장 버튼 등 |
 
 - 높이: 대형(화면 하단 고정 버튼) 48px, 중형(인라인 버튼) 40px. 모서리 `--radius-sm`.
@@ -146,6 +147,13 @@
 
 > 처음 규칙은 "기록 있음 = `--bg-surface-alt` + 하단에 `--accent` 점(4px)" 이었다.
 > 2026-11-26 사용자 요청으로 포스터를 깔기로 바꿨다. 무엇을 봤는지 달력만 봐도 알 수 있게 하려는 것이다.
+
+**바텀시트** (IA 의 "공통(모달/바텀시트)" 화면 — 신고하기)
+- 화면 아래에 붙여 올리고, 폭은 기준 화면과 같은 390px 를 넘지 않는다.
+- 배경 `--bg-surface`, 위쪽만 `--radius-md` 로 둥글게, 상단 테두리 1px `--border`.
+- 뒤는 `rgba(0,0,0,0.6)` 으로 덮는다. **그림자 대신 이 덮개로 층을 구분한다**(다크 테마에서 그림자는 안 보인다).
+- 위에 36×4px 손잡이 막대(`--border-light`)를 둔다. 장식이므로 낭독기에서는 숨긴다.
+- 바깥을 누르거나 `Esc` 로 닫힌다.
 
 **칩 / 토글 / 태그 필터**
 - 기본: 투명 배경, 1px `--border-light` 테두리, `--text-secondary` 텍스트, `--radius-pill`.

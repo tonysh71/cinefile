@@ -42,6 +42,8 @@ export async function GET(_request: Request, { params }: Context) {
       const like = likes.get(review.id);
       review.likeCount = like?.count ?? 0;
       review.likedByMe = like?.liked ?? false;
+      // FR71 — 본인 리뷰에는 신고 버튼을 붙이지 않는다.
+      review.mine = memberId !== null && review.authorId === memberId;
     }
 
     return Response.json({ movie, inWatchlist, ratingStats, reviews });

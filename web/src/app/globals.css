@@ -542,6 +542,89 @@ select:focus {
   color: var(--danger);
 }
 
+/* 외곽선 Danger — 신고하기처럼 "위험하지만 내 것을 지우지는 않는" 확정에 쓴다.
+   채워진 .btn-danger 는 되돌릴 수 없는 파괴적 확정(탈퇴·기록 삭제) 전용이다. */
+.btn-danger-outline {
+  padding: 11px 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--danger);
+  background: none;
+  color: var(--danger);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger-outline:disabled {
+  border-color: var(--border-light);
+  color: var(--text-disabled);
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------------------
+   바텀시트 — IA 에서 공통(모달/바텀시트)으로 둔 화면에 쓴다 (신고하기 FR71).
+   화면 아래에서 올라오고, 바깥을 누르거나 Esc 로 닫는다.
+   --------------------------------------------------------------------------- */
+.sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+
+.sheet {
+  position: relative;
+  /* 탭바와 같은 폭 안에 든다. 390px 기준 화면 밖으로 나가지 않게. */
+  width: 100%;
+  max-width: 390px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: var(--space-2) var(--space-4) var(--space-5);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* 끌어올리는 손잡이 모양. 장식이라 낭독기에서는 숨긴다. */
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--border-light);
+}
+
+.sheet-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.sheet-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .movie-summary {
   display: flex;
   gap: var(--space-3);

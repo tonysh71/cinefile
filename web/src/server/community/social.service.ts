@@ -57,6 +57,8 @@ export function createSocialService(
       const like = likes.get(review.id);
       review.likeCount = like?.count ?? 0;
       review.likedByMe = like?.liked ?? false;
+      // FR71 — 본인 리뷰에는 신고 버튼을 붙이지 않는다.
+      review.mine = viewerId !== null && review.authorId === viewerId;
     }
     return list;
   }

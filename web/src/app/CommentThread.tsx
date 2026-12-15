@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { ReviewComment } from "@/shared/domain";
 import { Policy } from "@/server/shared/policy";
+import { ReportButton } from "./ReportButton";
 
 /** 작성 시각은 ISO 문자열의 앞 10자(YYYY-MM-DD)만 쓴다. 렌더 중에 현재 시각을 읽지 않기 위해서다. */
 function day(isoDate: string): string {
@@ -151,14 +152,26 @@ function CommentItem({
 
       {error && <p className="message message-error">{error}</p>}
 
-      {comment.mine && !editing && (
+      {!editing && (
         <span className="comment-actions">
-          <button type="button" className="btn-text" onClick={() => setEditing(true)} disabled={busy}>
-            수정
-          </button>
-          <button type="button" className="btn-text danger" onClick={remove} disabled={busy}>
-            삭제
-          </button>
+          {comment.mine ? (
+            <>
+              <button
+                type="button"
+                className="btn-text"
+                onClick={() => setEditing(true)}
+                disabled={busy}
+              >
+                수정
+              </button>
+              <button type="button" className="btn-text danger" onClick={remove} disabled={busy}>
+                삭제
+              </button>
+            </>
+          ) : (
+            /* FR71 — 남의 댓글만 신고할 수 있다. */
+            <ReportButton targetType="comment" targetId={comment.id} />
+          )}
         </span>
       )}
     </li>
