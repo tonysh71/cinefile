@@ -34,10 +34,23 @@ node scripts/render-mermaid.mjs docs/report/diagrams/deployment-view.mmd docs/re
 | 2.2.1 Information Architecture | `2-2-1_IA.png` | `ui/ia.md` 의 mermaid 블록 |
 | 2.2.2 대표 기능 Userflow | `2-2-2_Userflow.png` | `ui/userflow.md` 의 mermaid 블록 |
 | 2.4.1 모듈뷰 | `2-4-1_모듈뷰.png` | `docs/report/diagrams/module-view.mmd` |
+| 2.2.3 Wireframe | `2-2-3_와이어프레임_*.png` | `ui/wireframe/*.html` (HTML — 아래 참고) |
+| 2.2.4 Mockup | `2-2-4_목업_관람기록.png` | `ui/mockup/record-edit.html` (HTML — 아래 참고) |
+| 2.3 도메인 모델 | `2-3_도메인모델.png` | `docs/report/diagrams/domain-model.mmd` |
 | 2.4.3 할당뷰 — 운영환경 | `2-4-3_운영환경.png` | `docs/report/diagrams/deployment-view.mmd` |
+| 2.5 CI/CD 파이프라인 | `2-5_CICD.png` | `docs/report/diagrams/cicd-pipeline.mmd` |
 
-2.2.3 Wireframe·2.2.4 Mockup 은 Mermaid 가 아니라 HTML(`ui/wireframe/`·`ui/mockup/`)이라
-브라우저에서 직접 캡처한다.
+Wireframe·Mockup 은 Mermaid 가 아니라 HTML 이라 `scripts/capture-html.mjs` 로 캡처한다.
+
+```bash
+node scripts/capture-html.mjs ui/wireframe/record-edit.html   docs/report/images/2-2-3_와이어프레임_관람기록.png
+node scripts/capture-html.mjs ui/wireframe/diary-calendar.html docs/report/images/2-2-3_와이어프레임_다이어리.png
+node scripts/capture-html.mjs ui/mockup/record-edit.html       docs/report/images/2-2-4_목업_관람기록.png
+```
+
+이 HTML 들은 "390px 앱 화면"이 아니라 **폰 프레임을 가운데 둔 발표용 페이지**다.
+뷰포트를 1600px 로 넓게 잡아 레이아웃을 만든 뒤 **프레임만 잘라 낸다** —
+390px 로 잡으면 프레임이 잘리고, 문서 전체를 찍으면 배경 여백이 잔뜩 들어온다.
 
 ## 글로 쓴 절 (docx 에 붙여 넣을 본문)
 
@@ -46,6 +59,11 @@ node scripts/render-mermaid.mjs docs/report/diagrams/deployment-view.mmd docs/re
 | 2.4.1 모듈 설명 | `2-4-1_모듈뷰_설명.md` |
 | 2.4.2 할당뷰 — 코드 폴더구조 | `2-4-2_할당뷰_코드폴더구조.md` |
 | 2.4.3 할당뷰 — 운영환경 (설계 근거 포함) | `2-4-3_할당뷰_운영환경.md` |
+| 1 과제 개요 | `1_과제개요.md` |
+| 2.1 요구사항 | `2-1_요구사항.md` |
+| 2.2 UI | `2-2_UI.md` |
+| 2.3 도메인 모델 | `2-3_도메인모델.md` |
+| 2.5 CI/CD | `2-5_CICD.md` |
 
 ## 다이어그램을 고칠 때
 
