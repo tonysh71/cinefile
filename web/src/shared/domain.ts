@@ -271,6 +271,8 @@ export interface MySummary {
   watchlistCount: number;
   followerCount: number;
   followingCount: number;
+  /** FR74 — 마이페이지에 뱃지로 띄울 안 읽은 알림 수. */
+  unreadNotificationCount: number;
 }
 
 /** FR71 — 신고 대상. 사진은 FR34 를 만들 때 쓴다 (지금은 화면에 없다). */
@@ -337,4 +339,31 @@ export interface AdminReportTarget {
   /** 신고당한 글의 내용. 관리자가 판단하려면 봐야 한다. */
   body: string;
   authorNickname: string;
+}
+
+// ---------------------------------------------------------------------------
+// 알림 (FR74)
+// ---------------------------------------------------------------------------
+
+/**
+ * 알림 종류. 지금은 신고 처리 결과뿐이다.
+ * 표를 다시 만들지 않으려고 자리만 열어 뒀고, 다른 종류를 쓰는 코드는 없다.
+ */
+export type NotificationKind = "report_resolved";
+
+/**
+ * FR74 — 회원이 받은 알림 한 건.
+ *
+ * `Notification` 은 브라우저 표준 전역 타입이라 이름이 겹친다. 그래서 `App` 을 붙였다.
+ */
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  targetType: ReportTargetType;
+  targetId: string;
+  /** FR73 의 결정. 화면이 이 값으로 문구를 만든다. */
+  resolution: ReportResolution | null;
+  /** 아직 안 읽었으면 null. */
+  readAt: string | null;
+  createdAt: string;
 }
