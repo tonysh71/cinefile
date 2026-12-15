@@ -221,6 +221,8 @@ def main(src: str, dst: str) -> None:
             # 자리표시자로 착각해 지운 적이 있다.
             if nxt and nxt.group(1).startswith("Heading"):
                 break
+            if "<w:br" in paras[j] or "<w:sectPr" in paras[j]:
+                break               # 쪽 나누기 너머로는 넘어가지 않는다
             if not paras[j].startswith("<w:tbl>") and text_of(paras[j]):
                 drop.add(j); removed += 1
                 print(f"    - 지움: {text_of(paras[j])[:50]}")
@@ -291,7 +293,10 @@ def main(src: str, dst: str) -> None:
         if p.startswith("<w:tbl>"):
             prev_empty = False
             continue
-        empty = not text_of(p) and "<w:drawing>" not in p
+        # 쪽 나누기만 든 문단은 글자가 없어도 비어 있는 것이 아니다.
+        # 이걸 지워서 표지와 목차가 한 쪽에 겹친 적이 있다.
+        empty = (not text_of(p) and "<w:drawing>" not in p
+                 and "<w:br" not in p and "<w:sectPr" not in p)
         if empty and prev_empty:
             drop.add(i)
         prev_empty = empty
