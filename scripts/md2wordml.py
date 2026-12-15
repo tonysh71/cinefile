@@ -26,17 +26,20 @@ def esc(t: str) -> str:
 # 템플릿 기본 글자가 11pt(sz 22) 다. 우리가 넣는 본문만 10pt 로 줄인다.
 # 템플릿에 원래 있던 글(표지·사용자가 쓴 문단)은 건드리지 않는다.
 BODY_SZ = 20
+TABLE_SZ = 18   # 표는 9pt — 칸이 많아 한 단계 더 줄인다
 
 
 def runs(text: str, sz: int = BODY_SZ) -> str:
     """**굵게** 와 `코드` 를 run 으로 쪼갠다."""
     size = f'<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/>' if sz else ""
     out = []
-    for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
+    for part in re.split(r"(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)", text):
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
             out.append(f'<w:r><w:rPr><w:b/>{size}</w:rPr><w:t xml:space="preserve">{esc(part[2:-2])}</w:t></w:r>')
+        elif part.startswith("*") and part.endswith("*") and len(part) > 2:
+            out.append(f'<w:r><w:rPr><w:i/>{size}</w:rPr><w:t xml:space="preserve">{esc(part[1:-1])}</w:t></w:r>')
         elif part.startswith("`") and part.endswith("`"):
             out.append(
                 f'<w:r><w:rPr><w:rFonts w:ascii="{MONO}" w:hAnsi="{MONO}" w:eastAsia="{MONO}"/>{size}</w:rPr>'
@@ -62,7 +65,7 @@ def para(text: str, style: str | None = None, extra_ppr: str = "",
     rest = _re.sub(r"<w:numPr>.*?</w:numPr>", "", extra_ppr, flags=_re.S)
     spacing = ""
     if after is not None and "<w:spacing" not in extra_ppr:
-        spacing = f'<w:spacing w:after="{after}"/>'
+        spacing = f'<w:spacing w:after="{after}" w:line="228" w:lineRule="auto"/>'
     inner = (f'<w:pStyle w:val="{style}"/>' if style else "") + numpr + spacing + rest
     ppr = f"<w:pPr>{inner}</w:pPr>" if inner else ""
     return f"<w:p>{ppr}{runs(text)}</w:p>"
@@ -98,7 +101,7 @@ def table(rows: list[list[str]]) -> str:
 
     def cell(text: str, head: bool) -> str:
         shade = '<w:shd w:val="clear" w:color="auto" w:fill="F2F2F2"/>' if head else ""
-        body = runs(f"**{text}**" if head and "**" not in text else text)
+        body = runs(f"**{text}**" if head and "**" not in text else text, sz=TABLE_SZ)
         return (
             f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}</w:tcPr>'
             f'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>{body}</w:p></w:tc>'
@@ -126,6 +129,14 @@ def table(rows: list[list[str]]) -> str:
         '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>'
         '<w:rPr><w:sz w:val="8"/></w:rPr></w:pPr></w:p>'
     )
+
+
+# 줄이 새 블록을 시작하지 않으면 앞 문단에 이어지는 줄이다.
+_BLOCK_START = re.compile(r"^(\s*)(?:[-*] |\d+\. |#{1,6} |> |\||```)")
+
+
+def is_continuation(line: str) -> bool:
+    return bool(line.strip()) and not _BLOCK_START.match(line)
 
 
 def convert(md: str) -> str:
@@ -181,22 +192,26 @@ def convert(md: str) -> str:
             out.append(para(" ".join(buf), "BodyText", '<w:ind w:left="400"/>'))
             continue
 
-        # 목록
-        m = re.match(r"^(\s*)[-*] (.+)$", line)
+        # 목록 (글머리표 · 번호 모두 글머리표로)
+        m = re.match(r"^(\s*)(?:[-*]|\d+\.) (.+)$", line)
         if m:
             level = min(len(m.group(1)) // 2, 2)
-            out.append(bullet(m.group(2), level))
+            buf = [m.group(2)]
             i += 1
+            # 다음 줄이 이어지는 줄이면 같은 항목으로 붙인다
+            while i < len(lines) and is_continuation(lines[i]):
+                buf.append(lines[i].strip())
+                i += 1
+            out.append(bullet(" ".join(buf), level))
             continue
 
-        # 번호 목록 — 양식에 맞는 번호 정의가 없어 글머리표로 떨어뜨린다
-        m = re.match(r"^(\s*)\d+\. (.+)$", line)
-        if m:
-            out.append(bullet(m.group(2), min(len(m.group(1)) // 2, 2)))
-            i += 1
-            continue
-
-        out.append(para(s))
+        # 본문 — 빈 줄이 나올 때까지 한 문단으로 잇는다.
+        # md 원본은 읽기 좋게 줄을 접어 두었을 뿐이고, 줄바꿈이 문단 구분은 아니다.
+        buf = [s]
         i += 1
+        while i < len(lines) and is_continuation(lines[i]):
+            buf.append(lines[i].strip())
+            i += 1
+        out.append(para(" ".join(buf)))
 
     return "".join(out)
