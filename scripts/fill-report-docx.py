@@ -157,6 +157,17 @@ def main(src: str, dst: str) -> None:
         img_rid[path] = rid
         return rid
 
+    def external_rel(url: str) -> str:
+        """클릭되는 하이퍼링크용 외부 관계. 그림과 같은 rId 계열을 쓴다."""
+        nonlocal next_rid
+        rid = f"rId{next_rid}"; next_rid += 1
+        added_rels.append(
+            f'<Relationship Id="{rid}" Type="http://schemas.openxmlformats.org/'
+            f'officeDocument/2006/relationships/hyperlink" Target="{url}" '
+            f'TargetMode="External"/>'
+        )
+        return rid
+
     def drawing(path: str, width_in: float, idx: int) -> str:
         rid = register(path)
         w, h = png_size(path)
@@ -247,8 +258,14 @@ def main(src: str, dst: str) -> None:
         for i, p in enumerate(paras):
             if p.startswith("<w:tbl>") or text_of(p) != label:
                 continue
-            run = (f'<w:r><w:rPr><w:sz w:val="20"/></w:rPr>'
-                   f'<w:t xml:space="preserve"> {M.esc(value)}</w:t></w:r>')
+            rid = external_rel(value)
+            run = (
+                f'<w:r><w:rPr><w:sz w:val="20"/></w:rPr>'
+                f'<w:t xml:space="preserve"> </w:t></w:r>'
+                f'<w:hyperlink r:id="{rid}" w:history="1">'
+                f'<w:r><w:rPr><w:rStyle w:val="Hyperlink"/><w:sz w:val="20"/></w:rPr>'
+                f'<w:t xml:space="preserve">{M.esc(value)}</w:t></w:r></w:hyperlink>'
+            )
             paras[i] = p[: -len("</w:p>")] + run + "</w:p>"
             break
 
