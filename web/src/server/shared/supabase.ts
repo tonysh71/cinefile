@@ -51,6 +51,19 @@ export function createSupabaseServiceClient() {
   });
 }
 
+/**
+ * FR16 — 지금 로그인한 사람이 관리자인가.
+ *
+ * 판정은 DB 의 is_admin() 이 한다 (0016). 여기서 members.role 을 직접 읽지 않는 이유는,
+ * 같은 판정을 두 군데서 따로 구현하면 어긋나기 때문이다. RLS 정책도 같은 함수를 본다.
+ */
+export async function isCurrentMemberAdmin(): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("is_admin");
+  if (error) return false;
+  return data === true;
+}
+
 /** 로그인한 회원의 id. 로그인하지 않았으면 null. */
 export async function getCurrentMemberId(): Promise<string | null> {
   const supabase = await createSupabaseServerClient();

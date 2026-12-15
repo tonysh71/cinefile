@@ -113,7 +113,11 @@
 | Secondary (Outline) | 투명 | `--text-primary`, Body-Bold | 1px `--border-light` | 취소, 보조 액션 |
 | Text | 투명 | `--accent`, Body-Bold | 없음 | "더보기", "통계 더보기 >" 같은 인라인 링크형 액션 |
 | Danger (외곽선) | 투명 | `--danger`, Body-Bold | 1px `--danger` | 신고하기 |
-| Danger (채움) | `--danger` | `--bg-base`, Body-Bold | 없음 | **되돌릴 수 없는** 확정: 회원 탈퇴, 관람 기록 삭제 |
+| Danger (채움) | `--danger` | `--bg-base`, Body-Bold | 1px `--danger` | **되돌릴 수 없는** 확정: 회원 탈퇴, 관람 기록 삭제, 숨김 확정 |
+
+네 종류 모두 **같은 상자**를 쓴다 — 폭 100%, 모서리 `--radius-sm`, 세로 패딩 `--space-3`.
+한 화면에 나란히 놓였을 때 모양이 어긋나지 않게 하려는 것이다.
+(Danger 둘만 pill 모서리였는데 2026-12-15 에 맞췄다.)
 | Disabled | `--bg-surface-alt` | `--text-disabled` | 없음 | 필수값 미입력 시 저장 버튼 등 |
 
 - 높이: 대형(화면 하단 고정 버튼) 48px, 중형(인라인 버튼) 40px. 모서리 `--radius-sm`.

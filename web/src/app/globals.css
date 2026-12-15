@@ -152,9 +152,13 @@ select:focus {
   border-color: var(--accent);
 }
 
-/* 버튼 — 화면당 Primary 1개 */
+/* 버튼 — 화면당 Primary 1개.
+   네 종류가 같은 상자를 쓴다. Danger 둘만 따로 pill 모서리였는데, design.md 는
+   버튼 모서리를 --radius-sm 으로 정해 뒀고 나란히 놓으면 어긋나 보여 맞췄다. */
 .btn-primary,
-.btn-secondary {
+.btn-secondary,
+.btn-danger,
+.btn-danger-outline {
   width: 100%;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
@@ -526,34 +530,22 @@ select:focus {
   padding: 12px 0;
 }
 
+/* 되돌릴 수 없는 파괴적 확정 전용 — 회원 탈퇴, 관람 기록 삭제. */
 .btn-danger {
-  padding: 11px 0;
-  border-radius: var(--radius-pill);
   border: 1px solid var(--danger);
   background: var(--danger);
   color: var(--bg-base);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .btn-text.danger {
   color: var(--danger);
 }
 
-/* 외곽선 Danger — 신고하기처럼 "위험하지만 내 것을 지우지는 않는" 확정에 쓴다.
-   채워진 .btn-danger 는 되돌릴 수 없는 파괴적 확정(탈퇴·기록 삭제) 전용이다. */
+/* 외곽선 Danger — 신고하기처럼 "위험하지만 내 것을 지우지는 않는" 확정에 쓴다. */
 .btn-danger-outline {
-  padding: 11px 0;
-  border-radius: var(--radius-pill);
   border: 1px solid var(--danger);
   background: none;
   color: var(--danger);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .btn-danger-outline:disabled {
@@ -1518,4 +1510,16 @@ textarea:focus {
 .stat-number,
 .rating-value {
   letter-spacing: -0.02em;
+}
+
+/* 관리자 화면 표시 (FR16) — 사용자 앱이 아니라는 것을 늘 보이게 둔다. */
+.admin-badge {
+  margin: 0;
+  padding: 6px var(--space-4);
+  background: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
 }
