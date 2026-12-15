@@ -1,0 +1,47 @@
+graph TD
+    classDef client fill:#eef4ff,stroke:#5b7fb9,color:#1b2a41
+    classDef vercel fill:#eefaf0,stroke:#5f9e6e,color:#17301d
+    classDef supa fill:#fff6e8,stroke:#c79045,color:#3a2a12
+    classDef ext fill:#f2f2f2,stroke:#999,color:#333,stroke-dasharray:4 3
+    classDef ci fill:#f6f0ff,stroke:#8a6fb0,color:#241a33
+
+    subgraph CLIENT["사용자 단말"]
+        BROWSER["브라우저 — 모바일 웹 390px 기준<br/>React 화면 · publishable 키 보유"]:::client
+    end
+
+    subgraph VERCEL["Vercel — 앱 호스팅 (서버리스)"]
+        direction LR
+        EDGE["정적 자산 · CDN<br/>화면 번들"]:::vercel
+        FUNC["Route Handler<br/>app/api/* · 서버 전용 키 보유"]:::vercel
+        CRON["Vercel Cron<br/>0 19 * * * = KST 04:00"]:::vercel
+    end
+
+    subgraph SUPA["Supabase — 관리형 PostgreSQL"]
+        direction LR
+        AUTH["Auth<br/>세션 · 비밀번호"]:::supa
+        DB[("PostgreSQL<br/>표 15개 · RLS 정책 · 함수")]:::supa
+    end
+
+    TMDB[/"TMDB API<br/>영화 정보 (FR22·23)"/]:::ext
+
+    subgraph GH["GitHub"]
+        direction LR
+        REPO["저장소 (공개)<br/>main 보호 규칙"]:::ci
+        ACT["Actions — CI<br/>tsc · eslint · 테스트 43"]:::ci
+    end
+
+    DEV["개발 PC<br/>npm run dev · Vitest"]:::client
+
+    BROWSER -->|HTTPS| EDGE
+    BROWSER -->|"fetch /api/*"| FUNC
+    BROWSER -. "세션 쿠키 · RLS 적용 조회" .-> AUTH
+    FUNC -->|"publishable 키 + 세션<br/>RLS 를 그대로 거친다"| DB
+    FUNC --> AUTH
+    FUNC -->|서버에서만| TMDB
+    CRON -->|"Bearer CRON_SECRET"| FUNC
+    FUNC -. "Cron 경로만 secret 키<br/>RLS 를 지나친다" .-> DB
+
+    DEV -->|git push| REPO
+    REPO --> ACT
+    REPO -->|"main 머지 시 자동 배포"| VERCEL
+    DEV -. "마이그레이션 SQL 을 사람이 붙여넣는다<br/>(Supabase CLI 미설치)" .-> DB
