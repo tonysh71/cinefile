@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+# vitest 리포터 산출물
+/.vitest
 
 # next.js
 /.next/

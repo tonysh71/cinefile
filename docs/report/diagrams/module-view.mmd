@@ -3,6 +3,7 @@ graph TD
     classDef be fill:#eefaf0,stroke:#5f9e6e,color:#17301d
     classDef da fill:#fff6e8,stroke:#c79045,color:#3a2a12
     classDef ex fill:#f2f2f2,stroke:#999,color:#333,stroke-dasharray:4 3
+    classDef todo fill:#fafafa,stroke:#bbb,color:#888,stroke-dasharray:5 4
 
     subgraph FE["프론트엔드 · web/src/app — 화면 23개"]
         direction LR
@@ -14,14 +15,14 @@ graph TD
         F7[신고·관리]:::fe
     end
 
-    subgraph BE["백엔드 · web/src/app/api 25개 → web/src/server — 서비스 · 리포지토리"]
+    subgraph BE["백엔드 · web/src/app/api 26개 → web/src/server — 서비스 · 리포지토리"]
         direction LR
         B1[account]:::be
         B2[catalog]:::be
         B3[archive]:::be
         B4[community]:::be
         B5[recommendation]:::be
-        B6[theater]:::be
+        B6["theater<br/>화면 미구현"]:::todo
         B7[moderation]:::be
     end
 
@@ -32,7 +33,7 @@ graph TD
         D3[(viewing_records<br/>reviews · watchlist)]:::da
         D4[(follows · review_likes<br/>review_comments)]:::da
         D5[(feed_scores)]:::da
-        D6[(theaters)]:::da
+        D6[("theaters<br/>관람 기록용만")]:::todo
         D7[(reports<br/>notifications)]:::da
     end
 
