@@ -295,3 +295,46 @@ export const REPORT_REASONS: ReportReason[] = [
   "filming",
   "other",
 ];
+
+// ---------------------------------------------------------------------------
+// 관리자 (FR16·73)
+// ---------------------------------------------------------------------------
+
+/** FR16 — 관리자도 일반 회원을 겸한다. 역할만 다르다. */
+export type MemberRole = "member" | "admin";
+
+/** FR72·73 — 숨김 상태를 화면에 적을 때 쓰는 말. 타입은 위에 이미 있다. */
+export const MODERATION_STATE_LABELS: Record<ModerationState, string> = {
+  visible: "공개 중",
+  temporarily_hidden: "임시 숨김",
+  hidden: "숨김 확정",
+};
+
+/** FR73 — 숨김 확정 / 복구. */
+export type ReportResolution = "upheld" | "dismissed";
+
+export const REPORT_RESOLUTION_LABELS: Record<ReportResolution, string> = {
+  upheld: "숨김 확정",
+  dismissed: "복구",
+};
+
+/**
+ * FR73 — 관리자 신고 목록의 한 줄.
+ *
+ * 신고 한 건이 아니라 **신고당한 글 하나**가 한 줄이다. 한 글에 신고가 3건 쌓였을 때
+ * 하나는 숨기고 하나는 복구하는 결정은 말이 되지 않아, 글 단위로 모아 보여준다.
+ */
+export interface AdminReportTarget {
+  targetType: ReportTargetType;
+  targetId: string;
+  /** 미처리 신고 수. FR72 의 3건 기준과 같은 세는 방식(서로 다른 회원). */
+  reportCount: number;
+  /** 들어온 사유들. 같은 사유가 여러 번이면 한 번만 넣는다. */
+  reasons: ReportReason[];
+  /** 가장 오래된 미처리 신고 시각. 목록은 이 순서로 보여준다. */
+  firstReportedAt: string;
+  state: ModerationState;
+  /** 신고당한 글의 내용. 관리자가 판단하려면 봐야 한다. */
+  body: string;
+  authorNickname: string;
+}
