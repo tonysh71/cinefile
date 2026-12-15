@@ -1,4 +1,4 @@
-# CI — 코드를 올릴 때마다 타입과 린트를 검사한다.
+# CI — 코드를 올릴 때마다 타입·린트·단위 테스트를 돌린다.
 #
 # 배포(CD)는 여기서 하지 않는다. Vercel 의 GitHub 연동이 같은 push 를 받아 따로 배포한다
 # (브랜치 -> Preview, main -> 운영). 배포를 여기로 옮기면 Vercel 토큰을 저장소 Secrets 에
@@ -47,5 +47,15 @@ jobs:
       - name: 린트
         run: npx eslint src
 
+      # 요구사항의 수치·정책(policy.ts)과 추천 점수식(scoring.ts)을 지키는 회귀 테스트.
+      # 순수 함수만 다루므로 DB·브라우저 없이 돈다.
+      # coverage 측정 범위는 그 두 파일로 한정한다(vitest.config.ts) —
+      # 테스트하지 않는 화면·API 까지 재면 숫자가 뜻을 잃는다.
+      - name: 단위 테스트
+        run: npm run test:coverage
+
+      # 화면·API·DB 는 여기서 다루지 않는다. Supabase 와 브라우저가 있어야 하고,
+      # 지금은 로컬에서 사람이 눌러 확인한다(docs/log/작업로그.md 에 기록).
+      #
       # next build 는 여기서 돌리지 않는다. 환경 변수(Supabase·TMDB)가 있어야 하는데
       # 그 값은 Vercel 에만 둔다. 빌드가 되는지는 Vercel 배포가 그대로 확인해 준다.
