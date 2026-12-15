@@ -98,6 +98,8 @@ export function createReviewRepository(client: SupabaseClient) {
             authorWithdrawn: isWithdrawn(record.members),
             likeCount: 0,
             likedByMe: false,
+            // 뷰어를 아는 쪽(service·route)이 채운다.
+            mine: false,
           };
         });
     },
@@ -138,6 +140,8 @@ export function createReviewRepository(client: SupabaseClient) {
             authorWithdrawn: isWithdrawn(record.members),
             likeCount: 0,
             likedByMe: false,
+            // 뷰어를 아는 쪽(service·route)이 채운다.
+            mine: false,
             movie: toMovie(record.movies!),
           };
         });

@@ -75,6 +75,12 @@ export interface PublicReview {
   authorWithdrawn: boolean;
   likeCount: number;
   likedByMe: boolean;
+  /**
+   * 내가 쓴 리뷰인지. 서버가 세션을 보고 채운다 (댓글의 `mine` 과 같은 방식).
+   * 화면이 로그인 상태를 따로 알지 못해도 신고 버튼(FR71)을 어디에 붙일지 판단할 수 있다.
+   * 비회원이 보면 항상 false 다.
+   */
+  mine: boolean;
 }
 
 /** FR24 — 영화의 평균 별점. 평가가 없으면 average 가 null. */
@@ -266,3 +272,26 @@ export interface MySummary {
   followerCount: number;
   followingCount: number;
 }
+
+/** FR71 — 신고 대상. 사진은 FR34 를 만들 때 쓴다 (지금은 화면에 없다). */
+export type ReportTargetType = "review" | "comment" | "photo";
+
+/** FR71 — 신고 사유 다섯 가지. 늘리려면 요구사항을 먼저 고친다. */
+export type ReportReason = "abuse" | "spam" | "unmarked_spoiler" | "filming" | "other";
+
+export const REPORT_REASON_LABELS: Record<ReportReason, string> = {
+  abuse: "욕설·혐오",
+  spam: "스팸·광고",
+  unmarked_spoiler: "스포일러 미표시",
+  filming: "상영 화면 촬영",
+  other: "기타",
+};
+
+/** 화면이 버튼을 그릴 때 쓰는 순서. 요구사항에 적힌 차례 그대로다. */
+export const REPORT_REASONS: ReportReason[] = [
+  "abuse",
+  "spam",
+  "unmarked_spoiler",
+  "filming",
+  "other",
+];

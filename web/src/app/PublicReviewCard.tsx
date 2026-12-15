@@ -7,6 +7,7 @@ import type { Movie, PublicReview } from "@/shared/domain";
 import { HeartIcon } from "./Icons";
 import { Stars } from "./log/StarRating";
 import { CommentThread } from "./CommentThread";
+import { ReportButton } from "./ReportButton";
 
 /** FR42 — 공개 리뷰 좋아요. 비어 있으면 선만, 누르면 안이 채워진다. */
 function LikeButton({ review }: { review: PublicReview }) {
@@ -108,6 +109,8 @@ export function PublicReviewCard({
 
       <span className="review-foot">
         <LikeButton review={review} />
+        {/* FR71 — 남의 리뷰만 신고할 수 있다. */}
+        {!review.mine && <ReportButton targetType="review" targetId={review.id} />}
       </span>
 
       {/* FR42 — 댓글은 카드에 딸린다. 영화 상세·프로필·타임라인 어디서든 같은 모양으로 보인다. */}
