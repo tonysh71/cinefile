@@ -6,6 +6,8 @@
 *.pptx
 *.docx
 ui/renders/
+# 보고서용 다이어그램 PNG — .mmd 원본과 scripts/render-mermaid.mjs 가 있어 다시 만들 수 있다.
+docs/report/images/
 
 # 폐기된 iOS 검토 코드 — 구현에 쓰지 않는다 (CLAUDE.md "참고용으로 남긴 것")
 CineFile/
