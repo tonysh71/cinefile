@@ -126,6 +126,8 @@
 ## 브랜치 규칙
 
 - `main` 은 배포되는 브랜치다. **main 에 직접 커밋하지 않는다.**
+  2026-12-15 부터는 규율이 아니라 **GitHub ruleset 이 막는다** — 직접 푸시하면 거부된다.
+  PR 의 CI 가 빨간불이면 머지 버튼도 잠긴다.
 - 슬라이스마다 `feat/<이름>` 브랜치를 만들어 거기서 작업하고 푸시한다.
 - 작업이 끝나면 **PR 까지만 만들고 머지는 사용자가 한다.** AI 가 머지하지 않는다.
 - 머지된 뒤에는 `main` 으로 돌아와 pull 하고 다음 브랜치를 만든다.
@@ -175,36 +177,55 @@ Next.js **한 프로젝트** 안에 둘 다 있다. 분리된 백엔드 서버�
   │ git push
   ▼
 GitHub ──┬── pull_request·push 이벤트 ──→ GitHub Actions (CI)
-         │                                 tsc --noEmit + eslint
+         │                                 tsc --noEmit + eslint + 단위 테스트
+         │                                          │
+         │                     main 보호 규칙 ◄─────┘ 검사 통과해야 머지 가능
          │
          └── Vercel GitHub App ─────────→ Vercel (CD)
                                            브랜치 → Preview 배포
                                            main   → 운영 배포
 ```
 
-- **두 갈래는 서로를 모른다.** 같은 push 를 각자 받을 뿐이라, CI 가 빨간불이어도 Vercel 은 배포한다.
-- 원래는 **branch protection** 으로 잇는 것이 맞다. main 에 "CI 통과해야 머지 가능"을 켜면
-  main 에는 통과한 것만 들어오고, main 에 들어온 것만 운영 배포된다.
-- **그런데 이 저장소에서는 켤 수 없다.** 확인 결과(2026-12-01):
+- 두 갈래는 **같은 push 를 각자 받는다.** 서로를 모르므로, 둘을 잇는 것은 GitHub 의 ruleset 이다.
+- **2026-12-15 — 저장소를 공개로 전환하고 `main` 보호 규칙을 켰다.** 이제 CI 가 강제된다.
 
   ```
-  GET /repos/tonysh71/cinefile/branches/main/protection  → 403
-  GET /repos/tonysh71/cinefile/rulesets                  → 403
-  "Upgrade to GitHub Pro or make this repository public to enable this feature."
+  ruleset "main 보호" (id 29565043, enforcement=active)
+    pull_request            main 에 직접 커밋 불가
+    required_status_checks  "타입 · 린트 검사" 통과해야 머지 가능
+    non_fast_forward        강제 푸시 금지
+    deletion                브랜치 삭제 금지
   ```
 
-  무료 플랜의 **비공개** 저장소에는 branch protection 도 rulesets 도 열리지 않는다.
+  승인 리뷰 수는 **0명**이다. 1인 프로젝트라 본인 PR 을 본인이 승인할 수 없어,
+  1 이상으로 두면 아무것도 머지할 수 없게 된다.
 
-- 그래서 지금 **CI 는 강제되지 않는다. 표시만 된다.** 열려면 셋 중 하나다.
-  1. **GitHub Student Developer Pack** — 학생 인증을 받으면 재학 중 Pro 가 무료다.
-     저장소를 비공개로 둔 채 켤 수 있다. (아직 안 함)
-  2. **저장소를 공개로 전환** — rulesets 가 바로 열린다. 비밀은 새지 않는다
-     (`.env.local` 은 git 제외, secret 은 Vercel 에만, `NEXT_PUBLIC_*` 은 어차피 브라우저로 나가는 값).
-  3. **규율로** — PR 의 Checks 가 빨간불이면 머지하지 않는다. 지금 쓰는 방법이다.
+  실제로 `main` 에 빈 커밋을 직접 푸시해 보고 `GH013: Repository rule violations found` 로
+  거부되는 것을 확인했다.
+
+- 비공개 저장소였을 때는 무료 플랜이라 branch protection 도 rulesets 도 403 이었다
+  (2026-12-01 확인). 공개 전환이 그 제약을 푼 것이다. 저장소에 비밀값이 커밋된 적이
+  없음을 전체 히스토리로 확인하고 전환했다.
 
 - Preview 배포는 CI 보다 먼저 올라간다. 확인용이라 그대로 둔다
   (다만 Preview 가 운영과 같은 Supabase DB 를 본다 — 아래 확인 사항 참고).
 - CI 는 `next build` 를 돌리지 않는다. 환경 변수가 Vercel 에만 있기 때문이고, 빌드 성공 여부는 Vercel 배포가 그대로 확인해 준다.
+
+### 3-1. 단위 테스트 (2026-12-15 추가)
+
+```
+npm run test            vitest run
+npm run test:coverage   CI 가 쓰는 것
+```
+
+- 대상은 **요구사항의 수치·규칙을 담은 순수 함수**다 — `server/shared/policy.ts` · `server/recommendation/scoring.ts`.
+- 막으려는 것은 버그가 아니라 **요구사항과의 어긋남**이다. 기대값마다 근거 FR 번호를 적는다.
+  숫자를 바꾸려면 요구사항 문서를 먼저 고쳐야 한다는 규칙을 테스트가 지킨다.
+- **coverage 측정 범위를 그 두 파일로 한정한다**(`vitest.config.ts`).
+  테스트하지 않는 화면·API 까지 재면 숫자가 뜻을 잃는다. 범위 안에서는 구문·분기·함수·줄 100%.
+- **화면·API·DB 는 자동 테스트가 없다.** Supabase 와 브라우저가 있어야 하고, 지금은 로컬에서
+  사람이 눌러 확인한다(`ui-check` skill, 기록은 작업로그). RLS 재귀나 권한 구멍 같은 것은
+  지금 테스트로 잡히지 않는다 — 통합 테스트가 필요하고 그건 아직 범위 밖이다.
 
 ### 4. agent · skill · MCP — **개발 과정의 도구로 쓴다** (평가 항목)
 
@@ -244,7 +265,7 @@ access token 은 `.mcp.json` 이 git 에 올라가므로 **환경변수 참조�
 
 ## 배포
 
-- 저장소: https://github.com/tonysh71/cinefile (비공개). 앱은 `web/` 안에 있고 Vercel의 Root Directory를 `web`으로 지정해 뒀다.
+- 저장소: https://github.com/tonysh71/cinefile (**공개** — 2026-12-15 전환, 보고서에 코드 URL 을 싣기 위해). 앱은 `web/` 안에 있고 Vercel의 Root Directory를 `web`으로 지정해 뒀다.
 - 운영: https://cinefile-sepia.vercel.app — `main`에 push하면 Vercel이 자동 배포한다.
 - 환경 변수는 저장소가 아니라 Vercel 환경 변수에만 둔다. 로컬은 `web/.env.local` (git 제외), 양식은 `web/.env.example`.
 - DB 스키마는 `web/supabase/migrations/*.sql`을 Supabase SQL Editor에 붙여넣어 적용한다 (CLI 미설치).
