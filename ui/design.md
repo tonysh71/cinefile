@@ -180,7 +180,7 @@
 
 ### 4.6 외부 데이터 출처 표기 (개발제약사항 CON1)
 
-- TMDB·KOBIS·공공데이터·지도 API를 사용하는 화면 하단에 Caption, `--text-disabled` 색으로 "자료: TMDB, KOBIS" 등 출처를 표기한다.
+- TMDB·공공데이터·지도 API를 사용하는 화면 하단에 Caption, `--text-disabled` 색으로 "영화 정보 출처: TMDB" 등 출처를 표기한다.
 
 ### 4.7 금지 사항 재확인
 
