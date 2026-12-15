@@ -49,6 +49,10 @@ export default function AdminReportsPage() {
     <>
       <header className="screen-header">
         <span className="title">신고 목록</span>
+        {/* 관리자 화면 사이 이동. 탭바를 쓰지 않으므로 헤더에 둔다. */}
+        <Link className="header-action" href="/admin/movies">
+          영화 정정
+        </Link>
       </header>
 
       <main className="content">
