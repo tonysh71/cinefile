@@ -49,27 +49,27 @@ PLAN = [
     ("요구사항 (과제2)", 1, [md("2-1_요구사항")]),
     ("사용자 인터페이스(UI) (과제3)", 0, [md("2-2_UI", None, "## 2.2.1")]),
     ("Information Architecture(IA)", 0,
-     [img("2-2-1_IA.png", 6.2), md("2-2_UI", "## 2.2.1 Information Architecture (IA)", "## 2.2.2")]),
+     [img("2-2-1_IA.png", 5.0), md("2-2_UI", "## 2.2.1 Information Architecture (IA)", "## 2.2.2")]),
     ("대표 기능에 대한 Userflow", 0,
-     [img("2-2-2_Userflow.png", 3.2), md("2-2_UI", "## 2.2.2 대표 기능 Userflow", "## 2.2.3")]),
+     [img("2-2-2_Userflow.png", 2.0), md("2-2_UI", "## 2.2.2 대표 기능 Userflow", "## 2.2.3")]),
     ("대표 화면의 Wireframe", 0,
-     [img("2-2-3_와이어프레임_관람기록.png", 2.6), img("2-2-3_와이어프레임_다이어리.png", 2.6),
+     [img("2-2-3_와이어프레임_관람기록.png", 1.9), img("2-2-3_와이어프레임_다이어리.png", 1.9),
       md("2-2_UI", "## 2.2.3 대표 화면 Wireframe", "## 2.2.4")]),
     ("디자인 컨셉을 보여주는 대표 Mock-up", 0,
-     [img("2-2-4_목업_관람기록.png", 2.8),
+     [img("2-2-4_목업_관람기록.png", 2.0),
       md("2-2_UI", "## 2.2.4 디자인 컨셉 Mockup", "## 설계와 구현의 거리"),
       md("2-2_UI", "## 설계와 구현의 거리", "## 구현 화면"),
       md("2-2_UI", "## 구현 화면", None),
-      img("구현화면1.png", 6.4), img("구현화면2.png", 6.4)]),
+      img("구현화면1.png", 5.8), img("구현화면2.png", 5.8)]),
     ("도메인 모델 (과제4)", 1,
-     [img("2-3_도메인모델.png", 6.2), md("2-3_도메인모델")]),
-    ("다이어그램", 0, [img("2-4-1_모듈뷰.png", 6.4)]),
+     [img("2-3_도메인모델.png", 4.8), md("2-3_도메인모델")]),
+    ("다이어그램", 0, [img("2-4-1_모듈뷰.png", 5.2)]),
     ("모듈 설명", 1, [md("2-4-1_모듈뷰_설명")]),
     ("할당뷰 – 코드 폴더구조", 1, [md("2-4-2_할당뷰_코드폴더구조")]),
     ("할당뷰 – 운영환경", 2,
-     [img("2-4-3_운영환경.png", 6.4), md("2-4-3_할당뷰_운영환경")]),
+     [img("2-4-3_운영환경.png", 5.2), md("2-4-3_할당뷰_운영환경")]),
     ("배포/운영 - CI/CD 파이프라인", 2,
-     [img("2-5_CICD.png", 6.4), md("2-5_CICD", "## 흐름", "## 회귀 테스트"),
+     [img("2-5_CICD.png", 5.4), md("2-5_CICD", "## 흐름", "## 회귀 테스트"),
       md("2-5_CICD", "## 회귀 테스트 — 종류", None)]),
     ("(본인의) AI기반 개발 환경을 설명하시오.", 1,
      [md("3_AI활용", "## 3.1 AI 기반 개발 환경", "## 3.2")]),
@@ -135,7 +135,9 @@ def main(src: str, dst: str) -> None:
         nonlocal next_rid
         if path in img_rid:
             return img_rid[path]
-        name = os.path.basename(path)
+        # OPC 파트 이름은 ASCII 로 둔다. 한글 파일명을 그대로 쓰면 Word 가
+        # Target 을 찾지 못해 그림이 통째로 안 보인다 (2026-12-15 에 당함).
+        name = f"image{len(img_rid) + 1}{os.path.splitext(path)[1].lower()}"
         shutil.copy(path, os.path.join(media_dir, name))
         rid = f"rId{next_rid}"; next_rid += 1
         added_rels.append(
@@ -155,11 +157,11 @@ def main(src: str, dst: str) -> None:
             # pPr 안의 차례는 스키마가 정한다 — spacing 이 jc 보다 먼저 와야 한다.
             '<w:p><w:pPr><w:spacing w:before="120" w:after="120"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing>'
             f'<wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/>'
-            f'<wp:docPr id="{900+idx}" name="{name}"/><a:graphic '
+            f'<wp:docPr id="{900+idx}" name="그림 {idx}"/><a:graphic '
             'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData '
             'uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
             '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
-            f'<pic:nvPicPr><pic:cNvPr id="{900+idx}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr>'
+            f'<pic:nvPicPr><pic:cNvPr id="{900+idx}" name="그림 {idx}"/><pic:cNvPicPr/></pic:nvPicPr>'
             f'<pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
             f'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm>'
             '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'

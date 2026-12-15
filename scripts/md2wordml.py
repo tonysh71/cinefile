@@ -23,34 +23,54 @@ def esc(t: str) -> str:
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def runs(text: str) -> str:
+# 템플릿 기본 글자가 11pt(sz 22) 다. 우리가 넣는 본문만 10pt 로 줄인다.
+# 템플릿에 원래 있던 글(표지·사용자가 쓴 문단)은 건드리지 않는다.
+BODY_SZ = 20
+
+
+def runs(text: str, sz: int = BODY_SZ) -> str:
     """**굵게** 와 `코드` 를 run 으로 쪼갠다."""
+    size = f'<w:sz w:val="{sz}"/><w:szCs w:val="{sz}"/>' if sz else ""
     out = []
     for part in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", text):
         if not part:
             continue
         if part.startswith("**") and part.endswith("**"):
-            out.append(f'<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">{esc(part[2:-2])}</w:t></w:r>')
+            out.append(f'<w:r><w:rPr><w:b/>{size}</w:rPr><w:t xml:space="preserve">{esc(part[2:-2])}</w:t></w:r>')
         elif part.startswith("`") and part.endswith("`"):
             out.append(
-                f'<w:r><w:rPr><w:rFonts w:ascii="{MONO}" w:hAnsi="{MONO}" w:eastAsia="{MONO}"/></w:rPr>'
+                f'<w:r><w:rPr><w:rFonts w:ascii="{MONO}" w:hAnsi="{MONO}" w:eastAsia="{MONO}"/>{size}</w:rPr>'
                 f'<w:t xml:space="preserve">{esc(part[1:-1])}</w:t></w:r>'
             )
         else:
-            out.append(f'<w:r><w:t xml:space="preserve">{esc(part)}</w:t></w:r>')
+            out.append(f'<w:r><w:rPr>{size}</w:rPr><w:t xml:space="preserve">{esc(part)}</w:t></w:r>'
+                       if size else f'<w:r><w:t xml:space="preserve">{esc(part)}</w:t></w:r>')
     return "".join(out)
 
 
-def para(text: str, style: str | None = None, extra_ppr: str = "") -> str:
-    ppr = ""
-    if style or extra_ppr:
-        ppr = "<w:pPr>" + (f'<w:pStyle w:val="{style}"/>' if style else "") + extra_ppr + "</w:pPr>"
+# 템플릿의 docDefaults 가 모든 문단에 after=160(8pt) 을 준다. 문단이 500개면
+# 그것만으로 6쪽이 늘어난다. 우리가 만드는 문단은 간격을 직접 지정해 덮어쓴다.
+BODY_AFTER = 40   # 2pt
+LIST_AFTER = 0
+
+
+def para(text: str, style: str | None = None, extra_ppr: str = "",
+         after: int | None = BODY_AFTER) -> str:
+    # w:pPr 의 자식 순서는 스키마가 강제한다: pStyle → numPr → spacing → ind
+    import re as _re
+    numpr = "".join(_re.findall(r"<w:numPr>.*?</w:numPr>", extra_ppr, _re.S))
+    rest = _re.sub(r"<w:numPr>.*?</w:numPr>", "", extra_ppr, flags=_re.S)
+    spacing = ""
+    if after is not None and "<w:spacing" not in extra_ppr:
+        spacing = f'<w:spacing w:after="{after}"/>'
+    inner = (f'<w:pStyle w:val="{style}"/>' if style else "") + numpr + spacing + rest
+    ppr = f"<w:pPr>{inner}</w:pPr>" if inner else ""
     return f"<w:p>{ppr}{runs(text)}</w:p>"
 
 
 def bullet(text: str, level: int = 0) -> str:
     npr = f'<w:numPr><w:ilvl w:val="{level}"/><w:numId w:val="{BULLET_NUM_ID}"/></w:numPr>'
-    return para(text, "ListParagraph", npr)
+    return para(text, "ListParagraph", npr, after=LIST_AFTER)
 
 
 def code_block(lines: list[str]) -> str:
@@ -81,7 +101,7 @@ def table(rows: list[list[str]]) -> str:
         body = runs(f"**{text}**" if head and "**" not in text else text)
         return (
             f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}</w:tcPr>'
-            f'<w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>{body}</w:p></w:tc>'
+            f'<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>{body}</w:p></w:tc>'
         )
 
     body = ""
